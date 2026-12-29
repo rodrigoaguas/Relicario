@@ -120,7 +120,7 @@ class Efetivar(unittest.TestCase):
         self.decidir()
         self.efetivar()
         self.reabrir()
-        self.assertFalse(self.banco.tem_desfazer())
+        self.assertIsNone(self.banco.desfazer())
         self.assertEqual([len(u.itens) for u in self.r.unidades], [1])
 
     def test_restaurada_volta_pendente_e_sem_marca(self):

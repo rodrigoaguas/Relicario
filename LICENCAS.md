@@ -27,7 +27,7 @@ Regra: verificar na fonte oficial a licença do código e a dos pesos. Recusar a
 | Send2Trash | — | BSD-3-Clause | não se aplica | Sim | github.com/arsenetar/send2trash | **Não adotado**: pode apagar de vez sem avisar (arquitetura, seção 4) |
 | PySide6 (Essentials, Addons e shiboken6) | 6.12.1 | LGPL-3.0 (ou GPL-2.0, GPL-3.0) | não se aplica | Sim, cumprindo a LGPL ao distribuir. FFmpeg incluído sob LGPLv2.1+. **Atenção:** o pacote Addons traz também módulos oferecidos só sob GPL (Qt Graphs, Virtual Keyboard, Quick 3D e outros): não usar e retirar antes de distribuir. Patentes de codecs, como HEVC e H.264, não são cobertas pela licença do Qt | pypi.org/project/PySide6; doc.qt.io/qt-6/licensing.html; doc.qt.io/qt-6/qtmultimedia-index.html | Adotado: Widgets, Multimedia e Multimedia Widgets |
 | pywin32 | 312 | BSD de 3 cláusulas (win32 e com); PSF no pacote | não se aplica | Sim. **Atenção:** inclui o adodbapi, sob LGPL, que não usamos: retirar antes de distribuir | github.com/mhammond/pywin32 (win32/License.txt, com/License.txt); license.txt do adodbapi instalado | Adotado |
-| Conversor de vídeo e codec HEVC do Windows | componentes do Windows | do sistema operacional | não se aplica | Sim (nada é distribuído) | — | Só na prova, para gerar o vídeo sintético |
+| Conversor de vídeo e codec HEVC do Windows | componentes do Windows | do sistema operacional | não se aplica | Sim (nada é distribuído) | — | Usado só na prova inicial, já retirada |
 
 Verificado em 2026-12-22 (OpenCV, YuNet, MediaPipe, dlib e InsightFace em 2026-12-24; SIFT, SFace, LightGlue e SuperPoint em 2026-12-25; Send2Trash, ONNX Runtime, PySide6 e pywin32 em 2026-12-28).
 

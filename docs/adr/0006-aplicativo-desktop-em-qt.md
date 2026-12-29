@@ -27,6 +27,6 @@ O Relicário é um aplicativo desktop para Windows, com tela em Qt Widgets (PySi
 - **Licença:** Qt Widgets, Qt Multimedia e o FFmpeg que o acompanha estão disponíveis sob LGPL. Módulos do Qt oferecidos só sob GPL são proibidos ([ADR 0005](0005-so-licencas-com-uso-comercial.md)). Ao distribuir, é preciso cumprir as obrigações da LGPL, como incluir os avisos e permitir a troca da biblioteca.
 - **Aparência:** estilo do Windows 11, fonte Segoe UI, um só conjunto de ícones e fundo escuro e neutro na revisão. Cores e medidas ficam em um único lugar. Abrir pasta usa a janela do sistema.
 
-**Como conferir:** a primeira entrega traz uma prova da tela no Windows, com arquivos sintéticos: trocar fotos de 12 MP, dar zoom, comparar, usar os atalhos e tocar um vídeo HEVC. O dono do produto avalia a aparência na escala do seu monitor. Se houver problema sério, a alternativa é o HTML em janela própria.
+**Conferido em 28/12/2026:** uma tela de ensaio, no Windows e com arquivos sintéticos, trocou fotos de 12 MP em 4 ms (mediana), deu zoom, comparou fotos lado a lado e tocou um vídeo HEVC com som. Não foi preciso recorrer ao HTML em janela própria. O ensaio saiu do repositório quando a tela definitiva ficou pronta; `prova/medir_revisao.py` mede a atual.
 
 **Fontes:** [Qt Widgets](https://doc.qt.io/qt-6/qtwidgets-index.html) e [Qt Multimedia](https://doc.qt.io/qt-6/qtmultimedia-index.html), licenças conferidas em 28/12/2026; [brief](../brief-relicario.md), seções 3, 5 e 11.

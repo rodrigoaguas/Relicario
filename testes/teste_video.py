@@ -14,7 +14,7 @@ import cv2
 import numpy as np
 from PySide6.QtCore import QSettings, Qt, QTimeZone
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QLabel
+from PySide6.QtWidgets import QApplication
 
 from relicario.calculo import videos
 from relicario.caminhos import modelo_landmarker, modelo_visual, modelo_yunet

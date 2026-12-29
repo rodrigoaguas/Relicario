@@ -163,9 +163,6 @@ class Banco:
     def proximo_grupo(self) -> int:
         return self.con.execute("SELECT proximo_grupo FROM leva").fetchone()[0]
 
-    def tem_desfazer(self) -> bool:
-        return self.con.execute("SELECT 1 FROM desfazer LIMIT 1").fetchone() is not None
-
     def gravar_vistos(self, ids: list[str], posicao: str):
         with self.con:
             self.con.executemany("UPDATE item SET visto = 1 WHERE id = ?", [(f,) for f in ids])

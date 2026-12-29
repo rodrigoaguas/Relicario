@@ -29,7 +29,7 @@ As escolhas menores estão em [decisões menores](decisoes.md).
 - **Descartes:** só a execução no Windows efetiva. No WSL, o programa analisa e revisa, mas recusa efetivar. Assim há um único caminho de descarte para proteger.
 - **Código:** o mesmo nos dois ambientes, com caminhos por `pathlib` e sem comandos do shell.
 - **Testes:** os da lixeira rodam no Windows, com arquivos sintéticos. Os demais rodam nos dois.
-- **Primeira entrega:** comprovar no Windows o modelo visual, a lixeira e a tela. O protótipo só testou a lixeira do Windows pela ponte do WSL.
+- **Primeira entrega:** comprovou no Windows o modelo visual, a lixeira e a tela. O protótipo só havia testado a lixeira do Windows pela ponte do WSL.
 
 **Por quê:** é o cenário normal de quem usa Windows e dá acesso direto à lixeira. A velocidade pesou pouco: a ponte do WSL leu arquivos sintéticos do `C:` a 232 MiB/s.
 
@@ -48,7 +48,7 @@ As escolhas menores estão em [decisões menores](decisoes.md).
 - **Caminho único:** o caminho relativo de cada item é guardado sempre com `/`, no Windows e no WSL.
 - **Vídeos:** agrupamento, miniatura e reprodução são feitos do zero. O protótipo só os reconhece no inventário.
 
-**Critério de aceite:** a mesma leva sintética gera grupos idênticos no protótipo e no programa novo. Depois, o usuário roda a leva 2 no Windows e compara com o agrupamento original do protótipo, antes das correções.
+**Critério de aceite:** a mesma leva sintética gera grupos idênticos no protótipo e no programa novo. A primeira parte é conferida por um teste automático. A comparação com fotos reais, prevista para a leva 2, não tem resultado registrado.
 
 ## 3. Onde ficam análise, miniaturas e decisões
 
@@ -104,7 +104,9 @@ Cada ação da pessoa é uma transação: grava tudo ou nada. Atualizar o progra
 4. **Tela livre:** análise e abertura de fotos rodam fora da tela, que nunca trava.
 5. **Revisão instantânea:** miniaturas prontas antes de começar e fotos vizinhas já carregadas. O original só é aberto no zoom.
 
-**Metas, a medir no Windows:** analisar uma leva como a 2 (634 fotos) em até 3 minutos e trocar de foto em até 0,1 s.
+**Metas no Windows, medidas com arquivos sintéticos:**
+- **Trocar de foto em até 0,1 s:** cumprida. Mediana de 5 ms e pior caso de 39 ms. Para repetir, use `prova/medir_revisao.py`.
+- **Analisar 634 fotos em até 3 minutos:** projeção de 2,8 minutos, a partir de 160 fotos. Falta confirmar com uma leva inteira.
 
 ## Organização do código
 
@@ -122,7 +124,9 @@ A tela chama as demais partes diretamente. O cálculo não depende de nenhuma de
 
 ## Ordem de entrega
 
-1. **Prova no Windows:** instalar, rodar o modelo, testar a lixeira e avaliar uma prova da tela, incluindo um vídeo HEVC. Tudo com arquivos sintéticos.
+As cinco entregas do MVP foram concluídas em 28/12/2026:
+
+1. **Prova no Windows:** instalação, modelo, lixeira e uma tela de ensaio, com um vídeo HEVC. Tudo com arquivos sintéticos. Só a prova da lixeira continua no repositório, porque libera o envio em cada computador.
 2. **Análise:** inventário, cálculos e grupos idênticos aos do protótipo.
 3. **Revisão de fotos:** regras, tela e retomada.
 4. **Efetivação:** resumo, confirmação e lixeira.
@@ -130,8 +134,7 @@ A tela chama as demais partes diretamente. O cálculo não depende de nenhuma de
 
 ## Adiado de propósito
 
-- **Formato da instalação:** a entrega 1 usa um roteiro simples. Um instalador `.exe` fica para quando houver outros usuários. Antes de distribuir, cumprir as obrigações da LGPL e conferir as licenças do OpenCV que vem com o MediaPipe.
-- **Vídeos de celulares diferentes:** o usuário confere na entrega 5 se todos tocam no programa.
+- **Formato da instalação:** hoje é um roteiro simples, o `instalar.py`. Um instalador `.exe` fica para quando houver outros usuários. O que fazer antes de distribuir está em [LICENCAS.md](../LICENCAS.md).
 
 ## Questões em aberto do produto
 
