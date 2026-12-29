@@ -1,9 +1,8 @@
-"""Rostos confirmados: o YuNet encontra e o MediaPipe confirma. Sem nome nem identidade."""
+"""Rostos confirmados: o YuNet encontra e o Face Landmarker confirma. Sem nome nem identidade."""
 import cv2
-import mediapipe as mp
 import numpy as np
-from mediapipe.tasks.python import BaseOptions, vision
 
+from relicario.calculo.confirmacao import Confirmador
 from relicario.calculo.imagem import recorte_quadrado
 
 LADO_RECORTE = 512  # rosto recortado e ampliado para a confirmação
@@ -17,9 +16,7 @@ class Rostos:
         self.detector = cv2.FaceDetectorYN.create(
             "onnx", np.frombuffer(yunet, np.uint8), np.empty(0, np.uint8), (320, 320),
             score_threshold=SCORE_MIN_ROSTO, nms_threshold=0.3, top_k=50)
-        self.confirmador = vision.FaceLandmarker.create_from_options(vision.FaceLandmarkerOptions(
-            base_options=BaseOptions(model_asset_buffer=landmarker), output_face_blendshapes=True,
-            num_faces=1, output_facial_transformation_matrixes=True, min_face_detection_confidence=0.3))
+        self.confirmador = Confirmador(landmarker)
 
     def confirmados(self, rgb: np.ndarray) -> list[tuple[float, float, float, float]]:
         """Caixas (x, y, largura, altura) na imagem recebida, que já vem reduzida."""
@@ -32,5 +29,4 @@ class Rostos:
         x, y, w, h = caixa
         recorte = recorte_quadrado(rgb, x + w / 2, y + h / 2, 2.0 * max(w, h))
         recorte = cv2.resize(recorte, (LADO_RECORTE, LADO_RECORTE), interpolation=cv2.INTER_CUBIC)
-        imagem = mp.Image(image_format=mp.ImageFormat.SRGB, data=np.ascontiguousarray(recorte))
-        return bool(self.confirmador.detect(imagem).face_blendshapes)
+        return self.confirmador.confirma(recorte)

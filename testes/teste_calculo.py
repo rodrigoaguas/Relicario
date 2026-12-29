@@ -5,12 +5,15 @@ from datetime import datetime, timedelta
 
 import cv2
 import numpy as np
+from PIL import Image
 
 from relicario.calculo.composicao import comparar, pares_proximos, pontos_do_fundo, principais
+from relicario.calculo.confirmacao import Confirmador
 from relicario.calculo.correcoes import contar
 from relicario.calculo.indicadores import area_mais_nitida, niveis
 from relicario.calculo.tentativas import Dados, agrupar
-from testes.leva_sintetica import fundo
+from relicario.caminhos import modelo_landmarker
+from testes.leva_sintetica import ANA, BETO, fundo, rosto
 
 
 class Correcoes(unittest.TestCase):
@@ -56,6 +59,30 @@ class Indicadores(unittest.TestCase):
         im = np.full((400, 400), 128, np.uint8)
         im[:100, :100] = (np.indices((100, 100)).sum(0) // 4) % 2 * 255
         self.assertGreater(area_mais_nitida(im), 10 * area_mais_nitida(cv2.GaussianBlur(im, (0, 0), 3)))
+
+
+@unittest.skipUnless(modelo_landmarker().exists(), "modelo não instalado")
+class Confirmacao(unittest.TestCase):
+    def test_mesmas_respostas_do_mediapipe(self):
+        """As respostas esperadas são as da biblioteca MediaPipe 1.5.0 para estas mesmas imagens."""
+        confirmador = Confirmador(modelo_landmarker().read_bytes())
+
+        def cena(quem=None, lado=170, giro=0, desfoque=0, vira=0.0):
+            im = Image.new("RGB", (512, 512), (120, 150, 170))
+            if quem:
+                rosto(im, 256, 256, lado, vira=vira, **quem)
+            a = cv2.warpAffine(np.asarray(im), cv2.getRotationMatrix2D((256, 256), giro, 1), (512, 512),
+                               borderMode=cv2.BORDER_REPLICATE)
+            return cv2.GaussianBlur(a, (0, 0), desfoque) if desfoque else a
+
+        self.assertFalse(confirmador.confirma(cena()), "sem rosto")
+        for nome, quem in (("Ana", ANA), ("Beto", BETO)):
+            for caso, esperado in (
+                    ({"lado": 100}, True), ({"lado": 230}, True), ({"giro": -90}, True), ({"giro": 30}, True),
+                    ({"giro": 180}, True), ({"vira": -1}, True), ({"vira": 3}, True), ({"desfoque": 12}, True),
+                    ({"desfoque": 20}, False), ({"desfoque": 30}, False), ({"desfoque": 45}, False)):
+                with self.subTest(nome=nome, **caso):
+                    self.assertIs(confirmador.confirma(cena(quem, **caso)), esperado)
 
 
 class Composicao(unittest.TestCase):

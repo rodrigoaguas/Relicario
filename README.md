@@ -31,14 +31,11 @@ Em pastas do OneDrive, o descarte também some na nuvem e para quem compartilha 
 
 - **Suas fotos são processadas no seu computador.** O código do Relicário não acessa a internet; só o instalador faz isso, para baixar as dependências e os modelos.
 - **O programa guarda dados em `%LOCALAPPDATA%\Relicario`:** miniaturas, medidas, coordenadas de GPS e decisões. Para removê-los, apague essa pasta com o programa fechado. Você perde as revisões em andamento.
-- **O MediaPipe tem métricas de uso próprias.** A biblioteca, usada para confirmar rostos, [informa](https://github.com/google-ai-edge/mediapipe#privacy-notice) que envia ao Google métricas de desempenho e uso, mas não as imagens. Não encontramos como desligar isso.
-- **A telemetria do ONNX Runtime é desligada pelo programa.** Segundo a [documentação](https://github.com/microsoft/onnxruntime/blob/main/docs/Privacy.md), um evento mínimo de inicialização pode ocorrer antes disso.
-
-Para impedir qualquer envio, bloqueie no firewall o Python do programa (`%LOCALAPPDATA%\Relicario\ambiente\Scripts\python.exe`) e o Python 3.14 instalado no Windows, que ele usa por baixo. O bloqueio vale para tudo o que usar esse Python.
+- **A telemetria do ONNX Runtime é desligada pelo programa.** Segundo a [documentação](https://github.com/microsoft/onnxruntime/blob/main/docs/Privacy.md), um evento mínimo de inicialização pode ocorrer antes disso. A versão instalada não usa funções de rede: o evento vai para o rastreamento do Windows (ETW), e o envio dele à Microsoft depende das suas configurações de diagnóstico.
 
 ## Instalar
 
-Você precisa do Windows 11 e do [Python 3.14](https://www.python.org/downloads/). Não é preciso ter placa de vídeo. A instalação ocupa cerca de 1 GB.
+Você precisa do Windows 11 e do [Python 3.14](https://www.python.org/downloads/). Não é preciso ter placa de vídeo. A instalação ocupa cerca de 750 MB.
 
 No PowerShell:
 

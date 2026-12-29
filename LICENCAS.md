@@ -16,8 +16,8 @@ Regra: verificar na fonte oficial a licença do código e a dos pesos. Recusar a
 | Cell-DINO / XRay-DINO | — | CC BY-NC | FAIR Noncommercial | Não | README do dinov2 | **Recusado** (não usar) |
 | OpenCV (opencv-contrib-python) | 5.1.0.95 | Apache-2.0 (OpenCV); MIT (empacotamento); FFmpeg embutido LGPLv2.1 | não se aplica | Sim (LGPL do FFmpeg exige aviso/possibilidade de troca da biblioteca) | github.com/opencv/opencv (LICENSE); github.com/opencv/opencv-python (README, Licensing) | Adotado |
 | YuNet (face_detection_yunet_2026may.onnx, OpenCV Zoo) | sha256 ebafce4e… | MIT | MIT ("All files in this directory are licensed under MIT License") | Sim | github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet | Adotado |
-| MediaPipe | 1.5.0 | Apache-2.0 | não se aplica | Sim. **Atenção:** puxa opencv-contrib-python como dependência (versão não headless; as wheels Linux não headless incluem Qt LGPLv3). Revisar antes do produto | github.com/google-ai-edge/mediapipe (LICENSE); pypi.org/project/mediapipe | Adotado |
-| MediaPipe Face Landmarker (face_landmarker.task, com blendshapes) | sha256 64184e22… | — | Apache-2.0 (cartão no Hugging Face, citando os model cards do Google) | Sim | huggingface.co/litert-community/MediaPipe-FaceLandmarker; developers.google.com/edge/mediapipe/solutions/vision/face_landmarker | Adotado (licença dos pesos vista no cartão do HF; PDFs do Google não abertos) |
+| MediaPipe (biblioteca) | 1.5.0 | Apache-2.0 | não se aplica | Sim | github.com/google-ai-edge/mediapipe (LICENSE); pypi.org/project/mediapipe | Retirada em 2026-12-29: envia métricas de uso ao Google. O modelo abaixo continua, aberto pelo OpenCV |
+| MediaPipe Face Landmarker (face_landmarker.task, com blendshapes) | sha256 64184e22… | — | Apache-2.0 (cartão no Hugging Face, citando os model cards do Google) | Sim | huggingface.co/litert-community/MediaPipe-FaceLandmarker; developers.google.com/edge/mediapipe/solutions/vision/face_landmarker | Adotado, aberto pelo OpenCV (licença dos pesos vista no cartão do HF; PDFs do Google não abertos) |
 | dlib shape_predictor_68_face_landmarks | — | — | Exclui uso comercial (base iBUG 300-W) | Não | github.com/davisking/dlib-models | **Recusado** |
 | InsightFace (pesos) | — | MIT | Só pesquisa não comercial | Não | github.com/deepinsight/insightface (README, License) | **Recusado** |
 | SIFT / ORB + RANSAC (OpenCV, já instalado) | 5.1.0 | Apache-2.0 (patente do SIFT expirada) | não se aplica | Sim | github.com/opencv/opencv (LICENSE); cv2.SIFT_create presente no módulo principal (conferido localmente) | Adotado (SIFT) |
@@ -37,11 +37,8 @@ Instaladas por exigência das bibliotecas acima. As licenças são as declaradas
 
 | Licença | Pacotes |
 |---|---|
-| Apache-2.0 | absl-py, flatbuffers, packaging (ou BSD-2-Clause) |
-| BSD | contourpy, cycler, kiwisolver, protobuf, pycparser, python-dateutil |
-| MIT ou MIT-0 | cffi, fonttools, pyparsing, sounddevice |
-| MPL-2.0 | certifi |
-| Própria, baseada na da PSF | matplotlib |
+| Apache-2.0 | flatbuffers, packaging (ou BSD-2-Clause) |
+| BSD | protobuf |
 
 ## Antes de distribuir um executável
 
@@ -54,7 +51,5 @@ Este repositório publica só o código. As bibliotecas e os modelos são baixad
 | FFmpeg do Qt e do OpenCV, sob LGPL | O do OpenCV (`opencv_videoio_ffmpeg*.dll`) é usado para ler os quadros dos vídeos: não dá para simplesmente retirar. Incluir os avisos e indicar o código-fonte |
 | OpenCV | No Windows, o pacote não traz o Qt; no Linux, traz. Incluir `LICENSE.txt` e `LICENSE-3RD-PARTY.txt` |
 | pywin32 | Retirar a pasta `adodbapi` (LGPL), que não é usada |
-| sounddevice | Retirar as DLLs `*asio*.dll`, que não são usadas, ou conferir antes a licença do ASIO |
 | Modelos | Incluir a Apache-2.0 e a MIT com os avisos de copyright. Considerar gerar a própria conversão do DINOv2 |
 | Patentes de HEVC e H.264 | Não são cobertas pelas licenças do Qt e do FFmpeg. Avaliar antes de distribuir |
-| Métricas do MediaPipe | O aviso do MediaPipe atribui a quem distribui o programa a obrigação de obter o consentimento dos usuários. Avisar no programa ou trocar a biblioteca |

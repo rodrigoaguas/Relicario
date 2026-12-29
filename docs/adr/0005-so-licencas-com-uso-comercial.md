@@ -22,6 +22,6 @@ Só entram bibliotecas e modelos cuja licença permita uso comercial. A regra va
 - Cada dependência adotada ou recusada é registrada, com versão e fonte.
 - Continuam fora: DINOv3, dlib de 68 pontos, pesos do InsightFace e SuperPoint. O SFace não é adotado enquanto a base de treino for desconhecida.
 - HEIC segue em aberto: os binários do pillow-heif são GPLv2 (brief, seção 13).
-- O MediaPipe instala o pacote completo do OpenCV, com componentes próprios. Revisar antes de distribuir.
+- O pacote completo do OpenCV traz componentes próprios, como o FFmpeg. Revisar antes de distribuir ([licenças](../../LICENCAS.md)).
 
 **Fontes:** [brief](../brief-relicario.md), seções 3 e 13; [aprendizados](../APRENDIZADOS.md), seções 2 e 5.

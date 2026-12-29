@@ -8,6 +8,7 @@ Escolhas feitas durante o desenvolvimento que não estavam no [brief](brief-reli
 |---|---|
 | Até 6 fotos são analisadas ao mesmo tempo, uma por núcleo físico | Com 4, a conta passava da meta de 3 minutos para 634 fotos |
 | O modelo visual roda junto com a leitura, uma foto por vez | Cada foto analisada fica salva inteira, e uma interrupção não perde as anteriores |
+| O rosto é confirmado pelo modelo Face Landmarker, do MediaPipe, aberto pelo OpenCV. A biblioteca MediaPipe não é usada | Ela envia métricas de uso ao Google, sem opção para desligar. Em 409 fotos reais, a troca manteve iguais os 90 grupos e todos os níveis de nitidez; 11 de 641 rostos tiveram resposta diferente |
 | Zoom ou distância focal inválidos no EXIF são neutros | Um sinal que não pode ser medido não deve separar fotos |
 | Uma pasta que contém os dados do programa é recusada | Ele analisaria as próprias miniaturas |
 
@@ -60,6 +61,7 @@ Escolhas feitas durante o desenvolvimento que não estavam no [brief](brief-reli
 
 - **Cancelar uma exclusão definitiva:** o pywin32 ignora o valor devolvido por `PreDeleteItem`. Só uma exceção cancela.
 - **Arquivo maior que a Lixeira:** `PreDeleteItem` pode indicar que o item iria para a Lixeira quando ele seria apagado de vez. Por isso existem a conferência prévia e a opção `FOF_WANTNUKEWARNING`. Não retire nenhuma das duas.
+- **Confirmação de rostos:** `confirmacao.py` repete os passos e os limites da biblioteca MediaPipe, com que o agrupamento foi calibrado. Mudar um deles pode mudar os grupos.
 - **Modelo visual:** a conversão `Xenova/dinov2-small` falha com fotos que não são quadradas.
 - **Testes com vídeo:** `QTest.qWait` trava com um vídeo tocando. Use um laço de eventos.
 - **GPS:** duas fotos distantes podem cair no mesmo grupo se houver entre elas uma sem GPS. O comportamento veio do protótipo e foi mantido.
