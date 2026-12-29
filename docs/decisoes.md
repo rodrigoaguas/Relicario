@@ -66,6 +66,8 @@ Escolhas feitas durante o desenvolvimento que não estavam no [brief](brief-reli
 | Itens marcados como dúvida ficam fora da conta | Onde a pessoa hesita, não há resposta certa para cobrar do programa |
 | Cerca de 30% dos itens, em dias inteiros sorteados, ficam reservados. `prova/avaliacao.py` só os usa com `--reservada`, para conferir uma mudança já escolhida | Ajustar e conferir com as mesmas fotos daria um acerto ilusório |
 | Rostos e nitidez são julgados em amostras (`prova/gabarito_amostras.py`), uma foto por cena e um par por grupo | Julgar todas as fotos custaria muito, e as da mesma cena repetem o mesmo acerto ou erro |
+| A confirmação de rostos continua como está, mesmo recusando rostos de verdade | Em 102 fotos, o programa achou 130 de 163 rostos com 50 pixels ou mais e aceitou 7 de 165 caixas falsas. Quatro regras que acham mais rostos foram testadas: os grupos pediram de 54 a 57 correções, contra 53, e a nitidez não mudou |
+| Os níveis de nitidez continuam como estão | Em 65 pares, a diferença grande apareceu na foto certa em 7 de 9 casos e nunca na errada. Entre fotos parecidas, a própria pessoa tem dificuldade de julgar |
 | Os números do protótipo servem de histórico, não de referência | A validação recomeçou do zero em 29/12/2026, com outra pasta |
 
 ## Cuidados para quem mexe no código
