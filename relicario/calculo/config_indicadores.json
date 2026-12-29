@@ -1,0 +1,14 @@
+{
+  "_leia": "Indicadores da tela de revisão. Nitidez: razão para a mais nítida do grupo (raiz da variância do laplaciano), medida nas fotos levadas ao mesmo tamanho. Diferenças pequenas ficam no mesmo nível.",
+  "nivel3_rel": 0.75,
+  "nivel2_rel": 0.5,
+  "rosto_principal_area_rel": 0.25,
+  "rosto_lado_min": 24,
+
+  "escura_media": 0.22,
+  "escura_pixels": 0.15,
+  "estourada_media": 0.78,
+  "estourada_pixels": 0.08,
+
+  "resolucao_dif_rel": 0.8
+}

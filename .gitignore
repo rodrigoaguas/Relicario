@@ -1,0 +1,31 @@
+# Ambiente e ferramentas
+.venv/
+__pycache__/
+.vscode/
+.idea/
+.env
+.claude/settings.local.json
+*Zone.Identifier
+
+# Fotos, vídeos e resultados nunca entram no Git
+*.jpg
+*.jpeg
+*.jfif
+*.jpe
+*.png
+*.heic
+*.heif
+*.avif
+*.webp
+*.gif
+*.mp4
+*.mov
+*.m4v
+*.3gp
+*.avi
+*.mkv
+*.webm
+*.db
+*.db-wal
+*.db-shm
+*.vhdx
