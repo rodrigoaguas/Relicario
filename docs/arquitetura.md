@@ -18,6 +18,9 @@ Programa local, de um só usuário. O escopo é o do [brief](brief-relicario.md)
 - [0005: só licenças que permitam uso comercial](adr/0005-so-licencas-com-uso-comercial.md)
 - [0006: aplicativo desktop em Qt](adr/0006-aplicativo-desktop-em-qt.md)
 - [0007: limpar o acervo no OneDrive](adr/0007-limpar-o-acervo.md)
+- [0008: nada é baixado da nuvem sem licença](adr/0008-nada-e-baixado-sem-licenca.md)
+
+As escolhas menores estão em [decisões menores](decisoes.md).
 
 ## 1. Onde roda
 
@@ -132,4 +135,4 @@ A tela chama as demais partes diretamente. O cálculo não depende de nenhuma de
 
 ## Questões em aberto do produto
 
-As duas da seção 13 do [brief](brief-relicario.md): aviso de qualidade nas avulsas e fotos HEIC. Até haver decisão, arquivos HEIC são listados como não analisados e nunca descartados.
+Estão na seção 13 do [brief](brief-relicario.md). Até haver decisão sobre HEIC, esses arquivos são listados como não analisados e nunca descartados.

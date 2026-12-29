@@ -1,0 +1,72 @@
+# Decisões menores
+
+Escolhas feitas durante o desenvolvimento que não estavam no [brief](brief-relicario.md) nem pedem um [ADR](adr/). Podem mudar com o uso. Se uma delas mudar, atualize esta página.
+
+## Análise
+
+| Decisão | Por quê |
+|---|---|
+| Até 6 fotos são analisadas ao mesmo tempo, uma por núcleo físico | Com 4, a conta passava da meta de 3 minutos para 634 fotos |
+| O modelo visual roda junto com a leitura, uma foto por vez | Cada foto analisada fica salva inteira, e uma interrupção não perde as anteriores |
+| Zoom ou distância focal inválidos no EXIF são neutros | Um sinal que não pode ser medido não deve separar fotos |
+| Uma pasta que contém os dados do programa é recusada | Ele analisaria as próprias miniaturas |
+
+## Abrir uma pasta com subpastas
+
+| Decisão | Por quê |
+|---|---|
+| Se há fotos soltas e também em subpastas, o programa pergunta a cada abertura | A pessoa pode alternar entre as duas revisões |
+| O destaque vai para a revisão já começada. Sem nenhuma, ou com as duas, vai para "Só as fotos soltas" | É a menor e a que menos baixa arquivos |
+| As duas revisões da mesma pasta não abrem ao mesmo tempo | Evita decidir a mesma foto em duas janelas |
+
+## Revisão
+
+| Decisão | Por quê |
+|---|---|
+| "Mesma cena" são grupos seguidos, com até 5 minutos entre eles, alguma foto parecida e sem GPS distante | São os limites que o agrupamento já usa. Só informa: não muda os grupos |
+| Um Enter conclui quando algo fica e tudo foi visto. Senão, a tela pede o segundo | A contagem está sempre à vista |
+| Nos trechos, o segundo Enter é pedido quando nada do que está pendente fica | Um item novo em um trecho já concluído sairia com um só Enter |
+| Em um grupo concluído, marcar "sai" na única foto que ficava reabre o grupo | As outras saíam porque aquela ficava |
+| Se a foto que ficava some da pasta, o grupo volta a pendente | Mesmo motivo |
+| Um arquivo que some ou fica ilegível sai de vista, mas suas decisões continuam guardadas | Uma falha passageira não pode custar trabalho |
+| Um item só conta como visto quando sua imagem aparece na tela | Passar rápido demais não é ver |
+| C compara o item atual com o seguinte. Vendo só os escolhidos, compara até 4 | Cabe na tela |
+| O banco guarda os grupos de antes das correções | Permite contar as correções de cada leva ([ADR 0002](adr/0002-agrupar-por-tentativas.md)) |
+
+## Vídeos
+
+| Decisão | Por quê |
+|---|---|
+| J e I só juntam itens do mesmo tipo | Um grupo é de tentativas da mesma foto ou de vídeos da mesma cena |
+| A hora vem, nesta ordem, da hora local gravada pela Apple, do nome do arquivo e do MP4. No Android, a duração é descontada da hora do MP4 | O Android grava a hora ao fechar o arquivo. Não foi confirmado para cada marca |
+| Sem fuso no arquivo, vale o do computador | É o melhor palpite. Vídeos de viagem podem ficar fora de ordem |
+| Vídeos recebidos por mensageiro ficam com data incerta | A data é a do recebimento |
+| O zoom só funciona em fotos | Pode ser acrescentado depois |
+
+## Envio à Lixeira
+
+| Decisão | Por quê |
+|---|---|
+| O envio só é liberado por uma prova feita em cada computador, e refeita se `relicario/lixeira.py` mudar | Os limites da Lixeira dependem do Windows de cada um |
+| A etapa se chama "Aplicar decisões", e o botão final diz exatamente o que faz, como "Enviar 34 fotos à Lixeira" | Nome genérico para a etapa, nome exato para a ação sobre os arquivos |
+| Concluir a última unidade pendente abre a conferência | É o passo seguinte natural. Nada é enviado sem confirmação |
+| A tecla E abre a conferência a qualquer momento | O brief não previa atalho |
+| Um arquivo restaurado pela Lixeira volta pendente e sem marca | A pessoa o resgatou de propósito |
+| Se a foto que ficava no grupo sumiu ou mudou, as outras não são enviadas | Elas saíam porque aquela ficava |
+| Se uma política do Windows define o limite da Lixeira, o programa recusa o envio | As fontes divergem sobre como calcular esse limite |
+| Um envio apaga o histórico de desfazer | Não há como desfazer decisões sobre o que já saiu |
+
+## Cuidados para quem mexe no código
+
+- **Cancelar uma exclusão definitiva:** o pywin32 ignora o valor devolvido por `PreDeleteItem`. Só uma exceção cancela.
+- **Arquivo maior que a Lixeira:** `PreDeleteItem` pode indicar que o item iria para a Lixeira quando ele seria apagado de vez. Por isso existem a conferência prévia e a opção `FOF_WANTNUKEWARNING`. Não retire nenhuma das duas.
+- **Modelo visual:** a conversão `Xenova/dinov2-small` falha com fotos que não são quadradas.
+- **Testes com vídeo:** `QTest.qWait` trava com um vídeo tocando. Use um laço de eventos.
+- **GPS:** duas fotos distantes podem cair no mesmo grupo se houver entre elas uma sem GPS. O comportamento veio do protótipo e foi mantido.
+
+## Ainda não verificado
+
+- Os limites do agrupamento de vídeos vieram das fotos e não foram calibrados com vídeos.
+- A ordem dos vídeos reais na linha do tempo não foi conferida especificamente.
+- Não se sabe se o Windows remove itens antigos algum tempo depois de a Lixeira passar do limite. O programa nunca o ultrapassa.
+- A análise de 634 fotos em até 3 minutos é uma projeção (2,8 minutos), feita com 160 fotos sintéticas.

@@ -26,6 +26,7 @@ teclado. Os descartes vão para a lixeira do sistema.
 - Escopo, comportamento e atalhos: `docs/brief-relicario.md`
 - Arquitetura e ordem de entrega: `docs/arquitetura.md`
 - Decisões encerradas e seus motivos: `docs/adr/`
+- Decisões menores, cuidados no código e o que falta verificar: `docs/decisoes.md`
 - Termos do projeto: `GLOSSARY.md`
 - O que o protótipo provou e descartou: `docs/APRENDIZADOS.md`
 - O protótipo fica fora deste repositório e serve só para consulta. Não altere.

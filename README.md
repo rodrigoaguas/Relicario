@@ -88,7 +88,7 @@ A prova precisa ser refeita se `relicario/lixeira.py` mudar.
 ## Saiba mais
 
 - [Como contribuir](CONTRIBUTING.md)
-- [Escopo e comportamento](docs/brief-relicario.md), [arquitetura](docs/arquitetura.md) e [decisões](docs/adr/)
+- [Escopo e comportamento](docs/brief-relicario.md), [arquitetura](docs/arquitetura.md), [decisões](docs/adr/) e [decisões menores](docs/decisoes.md)
 - [Glossário](GLOSSARY.md)
 - [O que o protótipo ensinou](docs/APRENDIZADOS.md)
 

@@ -262,3 +262,6 @@ Nem toda pasta tem lixeira. Em pastas de rede, em alguns discos externos e para 
 
 1. **Mínimo de qualidade nos avulsos.** Hoje os avulsos mostram só a luz. Decidir se entra um aviso de qualidade absoluta, como "muito tremida" ou "fora de foco", que exigiria mudar a regra da seção 5 sobre nitidez.
 2. **Fotos HEIC.** A biblioteca usual para abrir HEIC (pillow-heif) é distribuída com componentes GPLv2. Decidir antes do produto como aceitar HEIC sem conflitar com a seção 3. As levas de teste até agora só tinham JPG e PNG.
+3. **Continuar sem baixar.** Quem recusa o download dos arquivos que estão só na nuvem não abre a pasta. Decidir se entra uma opção para revisar só o que já está no computador.
+4. **Ordenar vídeos por tamanho.** O item 9 da seção 6 prevê essa ordem, mas ela conflita com a linha do tempo única por data. Ainda não foi feita.
+5. **Vídeo visto.** Hoje um vídeo conta como visto quando a miniatura aparece. Decidir se deve contar só depois de tocado.
