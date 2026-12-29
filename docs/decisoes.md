@@ -57,6 +57,16 @@ Escolhas feitas durante o desenvolvimento que não estavam no [brief](brief-reli
 | Se uma política do Windows define o limite da Lixeira, o programa recusa o envio | As fontes divergem sobre como calcular esse limite |
 | Um envio apaga o histórico de desfazer | Não há como desfazer decisões sobre o que já saiu |
 
+## Medição da qualidade
+
+| Decisão | Por quê |
+|---|---|
+| O acerto é medido contra um gabarito feito só para isso (`prova/gabarito.py`), e não pelas correções do uso normal | No uso, um grupo imperfeito passa sem correção quando não atrapalha a escolha |
+| O gabarito é montado do zero, sem mostrar os grupos do programa | Ver a proposta influencia o julgamento |
+| Itens marcados como dúvida ficam fora da conta | Onde a pessoa hesita, não há resposta certa para cobrar do programa |
+| Cerca de 30% dos itens, em dias inteiros sorteados, ficam reservados. `prova/avaliacao.py` só os usa com `--reservada`, para conferir uma mudança já escolhida | Ajustar e conferir com as mesmas fotos daria um acerto ilusório |
+| Os números do protótipo servem de histórico, não de referência | A validação recomeçou do zero em 29/12/2026, com outra pasta |
+
 ## Cuidados para quem mexe no código
 
 - **Cancelar uma exclusão definitiva:** o pywin32 ignora o valor devolvido por `PreDeleteItem`. Só uma exceção cancela.
