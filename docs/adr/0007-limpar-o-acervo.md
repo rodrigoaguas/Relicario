@@ -9,7 +9,7 @@ O acervo do usuário fica no OneDrive, em pastas por ano, com fotos soltas e pas
 ## Decisão
 
 - O programa pode enviar à lixeira descartes que estão no acervo.
-- O acervo só é usado com uma versão da `master`, com os testes aprovados. Depois de uma mudança na lógica de decisão ou de envio, o primeiro uso é em cópias, fora do OneDrive. É regra do fluxo de trabalho; não há trava no programa.
+- O acervo só é usado com uma versão da `main`, com os testes aprovados. Depois de uma mudança na lógica de decisão ou de envio, o primeiro uso é em cópias, fora do OneDrive. É regra do fluxo de trabalho; não há trava no programa.
 - Um arquivo que está só na nuvem não é descartado sem antes ser baixado.
 
 ## Consequências

@@ -11,7 +11,7 @@ teclado. Os descartes vão para a lixeira do sistema.
 - **Segurança dos arquivos:** nunca apague em definitivo. Testes usam apenas
   arquivos sintéticos criados pelo próprio teste. Pastas de fotos reais são
   somente leitura para agentes.
-- **Acervo:** o usuário só usa no acervo a `master`, que só recebe código com os
+- **Acervo:** o usuário só usa no acervo a `main`, que só recebe código com os
   testes aprovados. Depois de mudar a lógica de decisão ou de envio, o primeiro
   uso é em cópias, fora do OneDrive. Agentes nunca abrem o acervo.
 - **Git:** não inclua fotos, miniaturas nem resultados de análise.
