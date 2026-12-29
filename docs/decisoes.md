@@ -65,6 +65,7 @@ Escolhas feitas durante o desenvolvimento que não estavam no [brief](brief-reli
 | O gabarito é montado do zero, sem mostrar os grupos do programa | Ver a proposta influencia o julgamento |
 | Itens marcados como dúvida ficam fora da conta | Onde a pessoa hesita, não há resposta certa para cobrar do programa |
 | Cerca de 30% dos itens, em dias inteiros sorteados, ficam reservados. `prova/avaliacao.py` só os usa com `--reservada`, para conferir uma mudança já escolhida | Ajustar e conferir com as mesmas fotos daria um acerto ilusório |
+| Rostos e nitidez são julgados em amostras (`prova/gabarito_amostras.py`), uma foto por cena e um par por grupo | Julgar todas as fotos custaria muito, e as da mesma cena repetem o mesmo acerto ou erro |
 | Os números do protótipo servem de histórico, não de referência | A validação recomeçou do zero em 29/12/2026, com outra pasta |
 
 ## Cuidados para quem mexe no código

@@ -9,6 +9,12 @@ LADO_RECORTE = 512  # rosto recortado e ampliado para a confirmação
 SCORE_MIN_ROSTO = 0.6
 
 
+def recorte_do_rosto(rgb: np.ndarray, caixa) -> np.ndarray:
+    x, y, w, h = caixa
+    recorte = recorte_quadrado(rgb, x + w / 2, y + h / 2, 2.0 * max(w, h))
+    return cv2.resize(recorte, (LADO_RECORTE, LADO_RECORTE), interpolation=cv2.INTER_CUBIC)
+
+
 class Rostos:
     """Recebe o conteúdo dos modelos, e não os caminhos: o OpenCV falha com acentos no Windows."""
 
@@ -23,10 +29,4 @@ class Rostos:
         self.detector.setInputSize((rgb.shape[1], rgb.shape[0]))
         _, achados = self.detector.detect(cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR))
         caixas = [tuple(float(v) for v in f[:4]) for f in (achados if achados is not None else [])]
-        return [c for c in caixas if self._confirma(rgb, c)]
-
-    def _confirma(self, rgb: np.ndarray, caixa) -> bool:
-        x, y, w, h = caixa
-        recorte = recorte_quadrado(rgb, x + w / 2, y + h / 2, 2.0 * max(w, h))
-        recorte = cv2.resize(recorte, (LADO_RECORTE, LADO_RECORTE), interpolation=cv2.INTER_CUBIC)
-        return self.confirmador.confirma(recorte)
+        return [c for c in caixas if self.confirmador.confirma(recorte_do_rosto(rgb, c))]

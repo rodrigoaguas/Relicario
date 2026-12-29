@@ -54,7 +54,7 @@ class Indicadores(unittest.TestCase):
         m = {"x": medida(50), "y": medida(50, mp=2), "z": medida(10, media=0.1)}
         n = niveis(["x", "y"], m)
         self.assertEqual((n["x"]["resolucao"], n["y"]["resolucao"]), ("12,0 MP", "2,0 MP"))
-        self.assertEqual(niveis(["z"], m)["z"] | {"base": ""}, {"nitidez": None, "base": "", "luz": "Escura", "resolucao": ""})
+        self.assertEqual(niveis(["z"], m)["z"] | {"base": ""}, {"nitidez": None, "razao": 1.0, "base": "", "luz": "Escura", "resolucao": ""})
 
     def test_area_mais_nitida_acha_o_bloco_nitido(self):
         im = np.full((400, 400), 128, np.uint8)

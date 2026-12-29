@@ -69,6 +69,6 @@ def niveis(grupo: list, medidas: dict, c: dict = CONFIG) -> dict:
     for f, m in ms.items():
         r = (nit[f] / topo) ** 0.5  # variância do laplaciano cresce com o quadrado da nitidez
         nivel = 3 if r >= c["nivel3_rel"] else 2 if r >= c["nivel2_rel"] else 1
-        out[f] = {"nitidez": nivel if len(ms) > 1 else None, "base": "rostos" if por_rosto else "área mais nítida",
+        out[f] = {"nitidez": nivel if len(ms) > 1 else None, "razao": float(r), "base": "rostos" if por_rosto else "área mais nítida",
                   "luz": luz(m, c), "resolucao": (f"{m['mp']:.1f} MP".replace(".", ",") if dif_res else "")}
     return out

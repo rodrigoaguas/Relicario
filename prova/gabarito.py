@@ -70,14 +70,21 @@ class Interrompida(Exception):
     pass
 
 
+def preparar_tudo(pasta: Path, avisar) -> tuple[Preparada, np.ndarray]:
+    p = preparar(pasta, avisar)
+    quadros_dos_videos(p, pasta, avisar)
+    avisar("Abrindo", 0, 0)
+    return p, assinaturas(p)
+
+
 class Preparo(QThread):
     andamento = Signal(str, int, int)
-    pronta = Signal(object, object)
+    pronta = Signal(object)
     falhou = Signal(str)
 
-    def __init__(self, pasta: Path):
+    def __init__(self, pasta: Path, fazer):
         super().__init__()
-        self.pasta, self.cancelar = pasta, False
+        self.pasta, self.fazer, self.cancelar = pasta, fazer, False
 
     def _avisar(self, *a):
         if self.cancelar:
@@ -86,10 +93,7 @@ class Preparo(QThread):
 
     def run(self):
         try:
-            p = preparar(self.pasta, self._avisar)
-            quadros_dos_videos(p, self.pasta, self._avisar)
-            self._avisar("Abrindo", 0, 0)
-            self.pronta.emit(p, assinaturas(p))
+            self.pronta.emit(self.fazer(self.pasta, self._avisar))
         except Interrompida:
             pass
         except Exception as e:
@@ -375,25 +379,30 @@ class Tela(QWidget):
 
 
 class Janela(QWidget):
-    def __init__(self, pasta: Path):
+    """Prepara fora da tela e depois mostra a que for criada."""
+
+    def __init__(self, pasta: Path, titulo: str, fazer, criar):
+        """fazer(pasta, avisar) devolve (Preparada, o resto); criar(Preparada, o resto, pasta), a tela."""
         super().__init__()
-        self.setWindowTitle("Gabarito dos grupos")
+        self.setWindowTitle(titulo)
+        self.criar = criar
         self.aviso, self.tela, self.l = _rotulo("Abrindo a pasta", tamanho=12), None, QVBoxLayout(self)
         self.aviso.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.l.addWidget(self.aviso)
-        self.preparo = Preparo(pasta)
+        self.preparo = Preparo(pasta, fazer)
         self.preparo.andamento.connect(lambda etapa, a, b: self.aviso.setText(f"{etapa}: {a} de {b}" if b else etapa))
         self.preparo.falhou.connect(self.aviso.setText)
         self.preparo.pronta.connect(self._pronta)
         self.preparo.start()
 
-    def _pronta(self, p: Preparada, assinatura):
+    def _pronta(self, resultado):
+        p, resto = resultado
         self.trava = QLockFile(str(p.destino / "gabarito.trava"))
         self.trava.setStaleLockTime(0)
         if not self.trava.tryLock(0):
             return self.aviso.setText("Este gabarito já está aberto em outra janela.")
         self.aviso.hide()
-        self.tela = Tela(p, assinatura, self.preparo.pasta)
+        self.tela = self.criar(p, resto, self.preparo.pasta)
         self.l.addWidget(self.tela)
         self.tela.setFocus()
 
@@ -405,14 +414,18 @@ class Janela(QWidget):
         super().closeEvent(e)
 
 
+def abrir(pasta: str, titulo: str, fazer, criar):
+    app = QApplication(sys.argv[:1])
+    estilo.aplicar(app)
+    janela = Janela(Path(pasta).resolve(), titulo, fazer, criar)
+    janela.showMaximized()
+    sys.exit(app.exec())
+
+
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
-    app = QApplication(sys.argv[:1])
-    estilo.aplicar(app)
-    janela = Janela(Path(sys.argv[1]).resolve())
-    janela.showMaximized()
-    sys.exit(app.exec())
+    abrir(sys.argv[1], "Gabarito dos grupos", preparar_tudo, Tela)
 
 
 if __name__ == "__main__":

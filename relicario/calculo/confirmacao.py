@@ -55,14 +55,17 @@ class Confirmador:
         return np.tensordot(peso, c[juntas], 1), np.tensordot(peso, olhos[juntas], 1)
 
     def confirma(self, im: np.ndarray) -> bool:
-        """im: recorte RGB quadrado."""
+        return self.presenca(im) >= PRESENCA_MIN
+
+    def presenca(self, im: np.ndarray) -> float:
+        """im: recorte RGB quadrado. Chance de haver um rosto, de 0 a 1."""
         achado = self._achar(im)
         if achado is None:
-            return False
+            return 0.0
         caixa, (olho_a, olho_b) = achado
         n = im.shape[0]
         angulo = np.arctan2(olho_b[1] - olho_a[1], olho_b[0] - olho_a[0])
         lado = float((caixa[2:] - caixa[:2]).max() * n * MARGEM)
         x = _recortar(im, (caixa[:2] + caixa[2:]) / 2 * n, lado, angulo, LADO_PONTOS) / 255
         self.pontos.setInput(x.transpose(2, 0, 1)[None])
-        return bool(_chance(self.pontos.forward("Identity_1").ravel()[0]) >= PRESENCA_MIN)
+        return float(_chance(self.pontos.forward("Identity_1").ravel()[0]))
