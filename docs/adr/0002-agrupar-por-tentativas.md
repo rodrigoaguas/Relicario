@@ -39,6 +39,7 @@ Decidida pelo dono do produto e feita do zero, com um gabarito montado às cegas
 - **Vídeos:** até 10 minutos entre gravações e semelhança de 0,6, em vez de 5 minutos e 0,75. Com 9 grupos reservados, o ganho é só um indício.
 - **Meta:** são 2,6 correções a cada 10 grupos de fotos. A meta é 1.
 - Sinais extras (rostos ao fundo, tamanho dos rostos, semelhança relativa) não melhoraram o resultado.
+- Um modelo visual maior também não: na parte de ajuste, em dias que o modelo não viu, foram 53 correções com o DINOv2 pequeno atual, 55 com o médio e 50 com o pequeno em 448 px. A diferença cabe no acaso, e a etapa visual levaria de 2 a 10 vezes mais tempo.
 - A parte reservada já foi usada. Outra recalibração pede um gabarito novo para a conferência final.
 
 **Como conferir:** `prova/gabarito.py`, `prova/calibrar.py` e `prova/avaliacao.py`.
