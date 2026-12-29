@@ -14,7 +14,8 @@ teclado. Os descartes vão para a lixeira do sistema.
 - **Acervo:** o usuário só usa no acervo a `main`, que só recebe código com os
   testes aprovados. Depois de mudar a lógica de decisão ou de envio, o primeiro
   uso é em cópias, fora do OneDrive. Agentes nunca abrem o acervo.
-- **Git:** não inclua fotos, miniaturas nem resultados de análise.
+- **Git:** não inclua fotos, miniaturas nem resultados de análise. As capturas do
+  README são feitas só com desenhos, por `prova/capturas.py`.
 - **Licenças:** antes de adotar biblioteca ou modelo, confira na fonte oficial a
   licença do código e a dos pesos. Só entra o que permite uso comercial.
 - **Escopo:** o brief define o MVP. Não acrescente funções. Se faltar algo,

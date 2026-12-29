@@ -29,3 +29,6 @@ __pycache__/
 *.db-wal
 *.db-shm
 *.vhdx
+
+# Exceção: as capturas do README, feitas só com desenhos (prova/capturas.py)
+!docs/imagens/*.png

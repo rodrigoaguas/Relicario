@@ -8,6 +8,22 @@ O programa **não sugere qual foto é a melhor**: a escolha é sua. Ele mostra s
 
 **Situação:** em desenvolvimento, sem instalador pronto. Use primeiro em cópias das suas fotos.
 
+## Como é
+
+As imagens das capturas são desenhos feitos para o exemplo.
+
+**Um grupo de tentativas da mesma foto.** Marque o que fica e o que sai pelo teclado.
+
+![Tela de revisão com cinco versões da mesma foto em miniaturas; a segunda, aberta, está marcada como "Fica"](docs/imagens/grupo.png)
+
+**Comparação lado a lado, com zoom.** As bolinhas no canto mostram a nitidez de cada foto em relação à mais nítida do grupo.
+
+![Duas fotos ampliadas lado a lado: a da esquerda nítida, com olhos fechados, e a da direita desfocada](docs/imagens/comparacao.png)
+
+**Conferência antes do envio.** Nada vai para a Lixeira sem a sua confirmação.
+
+![Lista em miniaturas das 11 fotos que saem, com o botão "Enviar 11 fotos à Lixeira"](docs/imagens/conferencia.png)
+
 ## O que ele faz
 
 - Agrupa fotos pela sequência de cada celular, pela composição, pelas pessoas e pela semelhança.
