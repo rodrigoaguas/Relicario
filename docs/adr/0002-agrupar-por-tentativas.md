@@ -15,16 +15,32 @@ O grupo deve reunir fotos que competem entre si. Fotos parecidas nem sempre comp
 
 ## Decisão
 
-O programa percorre a sequência de cada aparelho e decide, foto a foto, se começou outra tentativa. Depois une os retornos à mesma composição e as tentativas equivalentes de aparelhos diferentes. Na dúvida, separa.
+O programa percorre a sequência de cada aparelho e decide, foto a foto, se começou outra tentativa. Depois une as tentativas próximas no tempo cujas fotos, em média, combinam: retornos à mesma composição e fotos equivalentes de outro aparelho. Na dúvida, separa.
 
 ## Consequências
 
-- Os pesos e limiares calibrados no protótipo ficam congelados. Uma leva nova não os altera sem decisão expressa.
+- Os pesos e limiares calibrados ficam congelados. Uma leva nova não os altera sem decisão expressa.
 - Juntar grupos é a correção esperada e precisa custar uma tecla (J).
 - A análise compara pares de fotos próximas (composição e pessoas), o que custa mais do que comparar só vetores.
-- Ainda são 22 correções em 31 grupos, longe da meta de 1 em cada 10 grupos. O uso real dirá se é preciso recalibrar.
-- O método vale para fotos. Vídeos têm regra própria no brief, que o protótipo não testou.
+- O método vale para fotos. Vídeos têm regra própria no brief.
 
-**Como conferir:** contar as correções de cada leva (S, J, R e I).
+## Recalibração de 29/12/2026
+
+Decidida pelo dono do produto e feita do zero, com um gabarito montado às cegas: 1.198 fotos e 146 vídeos. Os pesos usam cerca de 70% dos itens. Os números abaixo são dos dias reservados, que nenhum ajuste usou.
+
+| Parte reservada | Pesos do protótipo | Pesos novos |
+|---|---|---|
+| Fotos: grupos idênticos ao gabarito (87) | 47 | 64 |
+| Fotos: correções | 44 | 23 |
+| Vídeos: grupos idênticos ao gabarito (9) | 6 | 7 |
+| Vídeos: correções | 7 | 4 |
+
+- **União de tentativas:** antes, um único par parecido juntava dois grupos inteiros. Agora vale a chance média dos pares próximos entre eles.
+- **Vídeos:** até 10 minutos entre gravações e semelhança de 0,6, em vez de 5 minutos e 0,75. Com 9 grupos reservados, o ganho é só um indício.
+- **Meta:** são 2,6 correções a cada 10 grupos de fotos. A meta é 1.
+- Sinais extras (rostos ao fundo, tamanho dos rostos, semelhança relativa) não melhoraram o resultado.
+- A parte reservada já foi usada. Outra recalibração pede um gabarito novo para a conferência final.
+
+**Como conferir:** `prova/gabarito.py`, `prova/calibrar.py` e `prova/avaliacao.py`.
 
 **Fontes:** [brief](../brief-relicario.md), seções 4 e 12; [aprendizados](../APRENDIZADOS.md), seções 1 e 3.

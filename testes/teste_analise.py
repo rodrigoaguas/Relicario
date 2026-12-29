@@ -1,5 +1,5 @@
 """Análise de levas sintéticas do começo ao fim, em pastas temporárias.
-referencia_grupos.json: os grupos que o protótipo formou com a mesma leva.
+referencia_grupos.json: os grupos formados com os pesos de 29/12/2026. Mudam só quando o agrupamento é recalibrado.
 Uso: python -m unittest testes.teste_analise"""
 import json
 import os
@@ -64,7 +64,7 @@ class LevaCompleta(Base):
         cls.antes = retrato(cls.fotos)
         cls.r = analise.analisar(cls.fotos)
 
-    def test_grupos_identicos_aos_do_prototipo(self):
+    def test_grupos_de_referencia(self):
         esperado = json.loads(Path(__file__).with_name("referencia_grupos.json").read_text(encoding="utf-8"))
         self.assertEqual(self.arquivos(self.r, self.r.grupos), esperado)
 

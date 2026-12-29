@@ -153,7 +153,7 @@ class Agrupamento(unittest.TestCase):
                 ("em sequência e parecidos", {"a": (0, 10, 0), "b": (60, 10, 0)}, [["a", "b"]]),
                 ("em sequência e diferentes", {"a": (0, 10, 0), "b": (60, 10, 1)}, []),
                 ("emendados pela hora em segundos inteiros", {"a": (0, 10, 0), "b": (9, 10, 1)}, []),
-                ("parecidos, mas com pausa longa", {"a": (0, 10, 0), "b": (400, 10, 0)}, []),
+                ("parecidos, mas com pausa longa", {"a": (0, 10, 0), "b": (700, 10, 0)}, []),
                 ("ao mesmo tempo, em lugares distantes", {"a": (0, 60, 0, self.RIO), "b": (5, 60, 0, self.SP)}, []),
                 ("um sem lugar no meio não une os distantes",
                  {"a": (0, 60, 0, self.RIO), "b": (5, 60, 0), "c": (10, 60, 0, self.SP)}, [["a", "b"]]),

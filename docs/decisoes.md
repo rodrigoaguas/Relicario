@@ -24,7 +24,7 @@ Escolhas feitas durante o desenvolvimento que não estavam no [brief](brief-reli
 
 | Decisão | Por quê |
 |---|---|
-| "Mesma cena" são grupos seguidos, com até 5 minutos entre eles, alguma foto parecida e sem GPS distante | São os limites que o agrupamento já usa. Só informa: não muda os grupos |
+| "Mesma cena" são grupos seguidos, com até 5 minutos entre eles, alguma foto parecida e sem GPS distante | Só informa: não muda os grupos |
 | Um Enter conclui quando algo fica e tudo foi visto. Senão, a tela pede o segundo | A contagem está sempre à vista |
 | Nos trechos, o segundo Enter é pedido quando nada do que está pendente fica | Um item novo em um trecho já concluído sairia com um só Enter |
 | Em um grupo concluído, marcar "sai" na única foto que ficava reabre o grupo | As outras saíam porque aquela ficava |
@@ -78,7 +78,7 @@ Escolhas feitas durante o desenvolvimento que não estavam no [brief](brief-reli
 
 ## Ainda não verificado
 
-- Os limites do agrupamento de vídeos vieram das fotos e não foram calibrados com vídeos.
+- Os limites do agrupamento de vídeos foram calibrados com poucos grupos: 16 no ajuste e 9 na conferência.
 - A ordem dos vídeos reais na linha do tempo não foi conferida especificamente.
 - Não se sabe se o Windows remove itens antigos algum tempo depois de a Lixeira passar do limite. O programa nunca o ultrapassa.
 - A análise de 634 fotos em até 3 minutos é uma projeção (2,8 minutos), feita com 160 fotos sintéticas.

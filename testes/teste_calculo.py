@@ -2,6 +2,7 @@
 Uso: python -m unittest testes.teste_calculo"""
 import unittest
 from datetime import datetime, timedelta
+from unittest import mock
 
 import cv2
 import numpy as np
@@ -11,7 +12,7 @@ from relicario.calculo.composicao import comparar, pares_proximos, pontos_do_fun
 from relicario.calculo.confirmacao import Confirmador
 from relicario.calculo.correcoes import contar
 from relicario.calculo.indicadores import area_mais_nitida, niveis
-from relicario.calculo.tentativas import Dados, agrupar
+from relicario.calculo.tentativas import CONFIG, Dados, agrupar
 from relicario.caminhos import modelo_landmarker
 from testes.leva_sintetica import ANA, BETO, fundo, rosto
 
@@ -138,6 +139,19 @@ class Agrupamento(unittest.TestCase):
         f = self.foto
         self.assertEqual(self.agrupar({"a": f(0), "b": f(4), "c": f(8, 1), "d": f(12, 1), "e": f(5000, 2)}),
                          [["a", "b"], ["c", "d"]])
+
+    def test_um_par_parecido_nao_une_dois_grupos(self):
+        def agrupar_com(chances):
+            """chances: {par: chance}. Os sinais são trocados pela própria chance."""
+            fotos = {x: self.foto(k) for k, x in enumerate("abcd")}
+            pares = [{"a": a, "b": b, "dt": 1.0, "mesmo_aparelho": True} for a, b in chances]
+            modelo = {"media": [0.0], "desvio": [1.0], "pesos": [1.0], "intercepto": 0.0}
+            with mock.patch.object(Dados, "atributos", lambda _, a, b, **k: [np.log(chances[a, b] / (1 - chances[a, b]))]):
+                return agrupar(Dados(fotos, pares), CONFIG | {"modelo": modelo})
+        base = {("a", "b"): 0.9, ("b", "c"): 0.1, ("c", "d"): 0.9}
+        self.assertEqual(agrupar_com(base | {("a", "c"): 0.2, ("a", "d"): 0.2, ("b", "d"): 0.95}), [["a", "b"], ["c", "d"]])
+        volta = {("a", "b"): 0.1, ("b", "c"): 0.1, ("c", "d"): 0.9, ("a", "c"): 0.9, ("a", "d"): 0.8, ("b", "d"): 0.1}
+        self.assertEqual(agrupar_com(volta), [["a", "c", "d"]], "voltou à mesma foto depois de outra")
 
     def test_gps_longe_separa_e_falta_de_gps_e_neutra(self):
         f, rio, sp = self.foto, (-22.9, -43.2), (-23.5, -46.6)

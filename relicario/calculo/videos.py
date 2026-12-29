@@ -7,7 +7,7 @@ from datetime import timedelta
 
 from relicario.calculo.tentativas import CONFIG, distancia_m
 
-L = CONFIG["limiares"]  # os mesmos limites das fotos, ainda não conferidos com vídeos reais
+L = CONFIG["limiares"]
 FOLGA = timedelta(seconds=2)  # a hora vem em segundos inteiros: vídeos emendados não contam como simultâneos
 
 
@@ -44,8 +44,8 @@ def agrupar(videos: dict[str, dict]) -> list[list[str]]:
     # Não só com o anterior: outro celular pode ter gravado no meio.
     for k, b in enumerate(ordem):
         for a in reversed(ordem[:k]):
-            if inicio[b] - fim[a] <= timedelta(minutes=L["retorno_min"]) and grupo[a] is not grupo[b] \
-                    and semelhanca(videos[a], videos[b]) >= L["cruzado_semelhanca"]:
+            if inicio[b] - fim[a] <= timedelta(minutes=L["video_min"]) and grupo[a] is not grupo[b] \
+                    and semelhanca(videos[a], videos[b]) >= L["video_semelhanca"]:
                 unir(a, b)
     unicos = {id(g): g for g in grupo.values() if len(g) >= 2}
     return sorted((sorted(g, key=ordem.index) for g in unicos.values()), key=lambda g: ordem.index(g[0]))

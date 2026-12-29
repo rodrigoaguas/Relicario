@@ -1,11 +1,12 @@
-"""Agrupamento por tentativas da mesma foto (ADR 0002), com os pesos congelados do protótipo.
+"""Agrupamento por tentativas da mesma foto (ADR 0002), com pesos calibrados por prova/calibrar.py.
 
 1. Percorre a sequência de cada aparelho: entre cada foto e a anterior, uma regressão
    logística estima a chance de ser a mesma tentativa. Abaixo do limiar, começa outra.
-2. Une tentativas a que a pessoa voltou pouco depois, na mesma composição.
-3. Une tentativas equivalentes de aparelhos diferentes.
-4. Foto sem hora confiável só entra onde há uma quase idêntica.
+2. Une tentativas próximas no tempo, do mesmo aparelho ou não, quando o conjunto das fotos combina:
+   a pessoa voltou à mesma composição, ou outra pessoa fez a mesma foto.
+3. Foto sem hora confiável só entra onde há uma quase idêntica.
 """
+import heapq
 import json
 import math
 from collections import defaultdict
@@ -76,10 +77,54 @@ class Dados:
                 0.0 if sp is None else sp, 0.0 if sp is None else abs(na - nb) / max(na, nb, 1),
                 float(sp is None)]
 
+    def seguidas(self, seq: list[str], L: dict = CONFIG["limiares"]):
+        """(anterior, foto, sinais) de cada par de fotos seguidas que não esteja longe uma da outra."""
+        for k in range(1, len(seq)):
+            a, b = seq[k - 1], seq[k]
+            if self.gps_longe(a, b, L["gps_longe_m"]):
+                continue
+            neutro = False
+            if k + 1 < len(seq):  # cabeça virada numa única foto: pessoas não pesam
+                sab, sac = self.sim_pessoas(a, b), self.sim_pessoas(a, seq[k + 1])
+                neutro = sab is not None and sac is not None and sac - sab >= L["cabeca_virada_dif"]
+            yield a, b, self.atributos(a, b, neutralizar_pessoas=neutro)
+
 
 def _chance(modelo: dict, x: list) -> float:
     z = (np.asarray(x) - modelo["media"]) / np.asarray(modelo["desvio"])
     return float(1 / (1 + np.exp(-(z @ np.asarray(modelo["pesos"]) + modelo["intercepto"]))))
+
+
+def _unir_proximas(d: Dados, modelo: dict, L: dict, raiz, pai: dict):
+    """Une primeiro as duas tentativas mais parecidas, pela chance média de todos os pares próximos entre
+    elas: um par parecido não basta para juntar dois grupos inteiros."""
+    ligacoes = defaultdict(dict)  # {grupo: {outro: (soma das chances, pares)}}, nos dois sentidos
+    fila = []
+
+    def ligar(a, b, soma, n):
+        ligacoes[a][b] = ligacoes[b][a] = (soma, n)
+        heapq.heappush(fila, (-soma / n, min(a, b), max(a, b), n))
+
+    somas = defaultdict(lambda: (0.0, 0))
+    for (a, b), par in d.pares.items():
+        ra, rb = sorted((raiz(a), raiz(b)))
+        if ra != rb and par["dt"] <= L["retorno_min"] * 60 and not d.gps_longe(a, b, L["gps_longe_m"]):
+            soma, n = somas[ra, rb]
+            somas[ra, rb] = (soma + _chance(modelo, d.atributos(a, b)), n + 1)
+    for (a, b), (soma, n) in somas.items():
+        ligar(a, b, soma, n)
+    while fila and -fila[0][0] >= L["retorno"]:
+        media, a, b, n = heapq.heappop(fila)
+        soma, atuais = ligacoes[a].get(b, (0.0, 0))
+        if atuais != n or -soma / n != media:
+            continue  # um dos dois já mudou
+        pai[b] = a
+        del ligacoes[a][b]
+        for c, (soma, n) in ligacoes.pop(b).items():
+            if c != a:
+                del ligacoes[c][b]
+                antes = ligacoes[a].get(c, (0.0, 0))
+                ligar(a, c, antes[0] + soma, antes[1] + n)
 
 
 def agrupar(d: Dados, cfg: dict = CONFIG) -> list[list[str]]:
@@ -97,30 +142,11 @@ def agrupar(d: Dados, cfg: dict = CONFIG) -> list[list[str]]:
     def unir(a, b):
         pai[raiz(a)] = raiz(b)
 
-    seguidas = set()
     for seq in d.sequencias.values():
-        for k in range(1, len(seq)):
-            a, b = seq[k - 1], seq[k]
-            seguidas.add((a, b))
-            if d.gps_longe(a, b, L["gps_longe_m"]):
-                continue
-            neutro = False
-            if k + 1 < len(seq):  # cabeça virada numa única foto: pessoas não pesam
-                sab, sac = d.sim_pessoas(a, b), d.sim_pessoas(a, seq[k + 1])
-                neutro = sab is not None and sac is not None and sac - sab >= L["cabeca_virada_dif"]
-            x = d.atributos(a, b, neutralizar_pessoas=neutro)
+        for a, b, x in d.seguidas(seq, L):
             if x is not None and _chance(modelo, x) >= L["mesma_tentativa"]:
                 unir(a, b)
-    for (a, b), par in d.pares.items():
-        if par["mesmo_aparelho"] and (a, b) not in seguidas and raiz(a) != raiz(b) \
-                and par["dt"] <= L["retorno_min"] * 60 and not d.gps_longe(a, b, L["gps_longe_m"]) \
-                and _chance(modelo, d.atributos(a, b)) >= L["retorno"]:
-            unir(a, b)
-    for (a, b), par in d.pares.items():
-        if not par["mesmo_aparelho"] and raiz(a) != raiz(b):
-            sp = d.sim_pessoas(a, b)
-            if d.sim_visual(a, b) >= L["cruzado_semelhanca"] and (sp is None or sp >= L["cruzado_pessoas"]):
-                unir(a, b)
+    _unir_proximas(d, modelo, L, raiz, pai)
     for f in fotos:
         if d.fotos[f]["hora"] is None:
             melhor = max((g for g in fotos if g != f), key=lambda g: d.sim_visual(f, g), default=None)

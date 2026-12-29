@@ -9,7 +9,7 @@ import json
 import shutil
 import sys
 from collections import Counter, defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 from unittest import mock
@@ -37,6 +37,7 @@ class Preparada:
     itens: list[Item]        # fotos e depois vídeos, em ordem de data; sem data, no fim
     grupos: list[list[str]]  # os do programa: a tela do gabarito não os mostra
     fora: int                # arquivos que o programa não analisa
+    medidas: dict[str, dict] = field(default_factory=dict)
 
     def miniatura(self, tipo: str, id_: str) -> Path:
         grande, mini = miniaturas(self.destino / "leva" / "miniaturas", id_)
@@ -55,7 +56,7 @@ def preparar(pasta: Path, avisar=lambda etapa, feitas, total: None) -> Preparada
     itens = [Item(i.id, i.arquivo, i.tipo, m["hora"], m["aparelho"])
              for i in r.inventario.itens if (m := r.medidas.get(i.id))]
     itens.sort(key=lambda i: (i.tipo, i.hora is None, i.hora or datetime.min, i.arquivo))
-    return Preparada(destino, itens, r.grupos, len(r.motivos) + r.inventario.outros)
+    return Preparada(destino, itens, r.grupos, len(r.motivos) + r.inventario.outros, r.medidas)
 
 
 def _gravar(caminho: Path, dados):

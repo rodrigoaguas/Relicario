@@ -254,7 +254,7 @@ Nem toda pasta tem lixeira. Em pastas de rede, em alguns discos externos e para 
 
 - Nenhum arquivo perdido: todo descarte pode ser restaurado da lixeira.
 - Revisar uma leva em menos da metade do tempo do processo atual.
-- No máximo 1 em cada 10 grupos precisa de correção. Referência do protótipo: 22 correções em 31 grupos. Rever a meta com o uso real.
+- No máximo 1 em cada 10 grupos precisa de correção. Referência de 29/12/2026: 2,6 correções a cada 10 grupos de fotos ([ADR 0002](adr/0002-agrupar-por-tentativas.md)). Rever a meta com o uso real.
 - Uma revisão completa pode ser feita sem tocar no mouse.
 - O usuário quer usar de novo na leva seguinte.
 

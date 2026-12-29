@@ -3,7 +3,7 @@ import numpy as np
 
 from relicario.calculo.tentativas import CONFIG, distancia_m
 
-L = CONFIG["limiares"]  # os mesmos limites com que o agrupamento reconhece um retorno e outro celular
+L = CONFIG["limiares"]
 
 
 def mesma_cena(a: list[dict], b: list[dict]) -> bool:
@@ -15,4 +15,4 @@ def mesma_cena(a: list[dict], b: list[dict]) -> bool:
     if any(x["gps"] and y["gps"] and distancia_m(x["gps"], y["gps"]) > L["gps_longe_m"] for x in a for y in b):
         return False
     semelhanca = sum(np.stack([m[v] for m in a]) @ np.stack([m[v] for m in b]).T for v in ("cls", "patch")) / 2
-    return bool(semelhanca.max() >= L["cruzado_semelhanca"])
+    return bool(semelhanca.max() >= L["cena_semelhanca"])
