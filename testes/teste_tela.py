@@ -13,7 +13,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import numpy as np
 from PIL import Image
-from PySide6.QtCore import QPoint, QSettings, Qt
+from PySide6.QtCore import QPoint, QPointF, QSettings, Qt
+from PySide6.QtGui import QWheelEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
@@ -193,6 +194,60 @@ class Tela(unittest.TestCase):
         self.assertEqual(self.t.atual, "b1")  # arrastar não troca o item
         QTest.mouseClick(b, Qt.MouseButton.LeftButton, pos=QPoint(100, 100))
         self.assertEqual(self.t.atual, "b2")
+
+    def rodar(self, vista, ponto: QPointF, passos: float):
+        app.processEvents()
+        app.sendEvent(vista, QWheelEvent(ponto, vista.mapToGlobal(ponto), QPoint(), QPoint(0, round(120 * passos)),
+                                         Qt.MouseButton.NoButton, Qt.KeyboardModifier.NoModifier,
+                                         Qt.ScrollPhase.NoScrollPhase, False))
+
+    @staticmethod
+    def sob(vista, ponto: QPointF) -> tuple[float, float]:
+        """Ponto da foto sob o ponteiro, de 0 a 1."""
+        dpr = vista.devicePixelRatioF()
+        t = vista._tamanho_no_zoom() if vista.e.zoom else vista.area_ajustada().size() * dpr
+        d = (ponto - QPointF(vista.width() / 2, vista.height() / 2)) * dpr
+        return vista.centro.x() + d.x() / t.width(), vista.centro.y() + d.y() / t.height()
+
+    def test_rodinha_aproxima_no_ponto_apontado(self):
+        v = self.t.vistas[0]
+        area = v.area_ajustada()
+        ponto = QPointF(area.x() + area.width() * 0.4, area.y() + area.height() * 0.3)
+        antes = self.sob(v, ponto)
+        larguras = [area.width() * v.devicePixelRatioF()]
+        for _ in range(3):
+            self.rodar(v, ponto, 1)
+            larguras.append(v._tamanho_no_zoom().width())
+        self.assertTrue(self.t.zoom and self.t.botoes["Z"].isChecked())
+        self.assertEqual(larguras, sorted(set(larguras)))
+        for a, b in zip(antes, self.sob(v, ponto)):
+            self.assertAlmostEqual(a, b, places=2)
+        self.rodar(v, ponto, 40)  # há um limite
+        self.assertEqual(v.aproximacao, 2)
+        self.rodar(v, ponto, -40)  # de volta à foto inteira
+        self.assertEqual((self.t.zoom, self.t.centro), (False, QPointF(0.5, 0.5)))
+        self.rodar(v, ponto, -1)
+        self.assertFalse(self.t.zoom)
+
+    def test_rodinha_no_canto_nao_mostra_fundo_vazio_ao_afastar(self):
+        v = self.t.vistas[0]
+        self.rodar(v, v.area_ajustada().topLeft(), 5)
+        self.rodar(v, QPointF(v.width() - 1, v.height() - 1), -2)
+        t = v._tamanho_no_zoom() / v.devicePixelRatioF()
+        self.assertLessEqual(v.width() / 2 - v.centro.x() * t.width(), 0.5)
+        self.assertLessEqual(v.height() / 2 - v.centro.y() * t.height(), 0.5)
+
+    def test_rodinha_sincroniza_a_comparacao_e_z_volta_ao_padrao(self):
+        self.teclas(K.Key_Down, K.Key_C)
+        a, b = (v for v in self.t.vistas if v.isVisible())
+        self.rodar(b, QPointF(b.width() / 2, b.height() / 2), 2)
+        self.assertEqual((a.e.zoom, a.aproximacao, a.centro), (True, b.aproximacao, b.centro))
+        self.assertNotEqual(a.aproximacao, 1)
+        self.assertEqual(self.t.atual, "b1")
+        self.teclas(K.Key_Z)
+        self.assertFalse(a.e.zoom)
+        self.teclas(K.Key_Z)
+        self.assertEqual((a.e.zoom, a.aproximacao), (True, 1))
 
     def test_no_trecho_as_teclas_de_grupo_so_avisam(self):
         self.teclas(K.Key_Down)

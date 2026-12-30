@@ -12,7 +12,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import cv2
 import numpy as np
-from PySide6.QtCore import QSettings, Qt, QTimeZone
+from PySide6.QtCore import QPoint, QPointF, QSettings, Qt, QTimeZone
+from PySide6.QtGui import QWheelEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
@@ -332,6 +333,11 @@ class Tela(Base):
         self.tecla(K.Key_Z)
         self.assertEqual((self.t.zoom, self.t.recado.text()), (False, "O zoom vale só para fotos"))
         self.assertIn("vídeo de 0:02", self.t.vistas[0].e.legenda)
+        v = self.t.vistas[0]
+        meio = QPointF(v.width() / 2, v.height() / 2)
+        app.sendEvent(v, QWheelEvent(meio, v.mapToGlobal(meio), QPoint(), QPoint(0, 120), Qt.MouseButton.NoButton,
+                                     Qt.KeyboardModifier.NoModifier, Qt.ScrollPhase.NoScrollPhase, False))
+        self.assertFalse(self.t.zoom)  # a rodinha também não vale em vídeos
         self.assertFalse(self.t.botoes["Z"].isEnabled())
         self.t.ir_ao_item("fa")
         self.tecla(K.Key_Space)

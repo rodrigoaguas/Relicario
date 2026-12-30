@@ -21,7 +21,8 @@ ATALHOS = [("← →", "Item anterior ou seguinte"), ("↑ ↓", "Grupo ou trech
            ("1 a 9", "Ir direto ao item"), ("P", "Fica"), ("X", "Sai"), ("U", "Tirar a marca"),
            ("F", "Fica só este, o resto do grupo sai (só em grupos)"), ("A", "Ficam todos"),
            ("V", "Ver todos ou só os escolhidos (só em grupos)"), ("C", "Comparar lado a lado"),
-           ("Z", "Zoom nas fotos, sincronizado na comparação; arraste para mover"), ("T", "Mostrar ou esconder os indicadores técnicos"),
+           ("Z", "Zoom nas fotos, sincronizado na comparação; arraste para mover"),
+           ("Rodinha", "Aproximar ou afastar a foto no ponto apontado"), ("T", "Mostrar ou esconder os indicadores técnicos"),
            ("Espaço", "Tocar ou pausar o vídeo"), ("Enter", "Concluir e ir ao próximo pendente"), ("Ctrl + Z", "Desfazer"),
            ("S", "Dividir o grupo a partir deste item"), ("J", "Juntar com o grupo seguinte"), ("R", "Tirar este item do grupo"),
            ("I", "Incluir no grupo a avulsa do mesmo tipo, de horário mais próximo"), ("E", "Aplicar decisões: conferir o que sai e enviar à Lixeira"), ("?", "Mostrar os atalhos")]
@@ -48,7 +49,7 @@ class TelaRevisao(QWidget):
             return {"original": pasta / revisao.itens[id_].arquivo, "grande": grande, "mini": mini}[tipo]
         self.imagens = Imagens(caminho)
         self.so_escolhidas = self.comparar = self.zoom = False
-        self.centro = QPointF(0.5, 0.5)
+        self.centro, self.aproximacao = QPointF(0.5, 0.5), 1.0  # a aproximação só vale com o zoom ligado
         self.com_indicadores = preferencias.value("indicadores", True, bool)
         self.avanco = preferencias.value("avanco_automatico", True, bool)
         self.unidade, self.pos = revisao.inicio()
@@ -105,6 +106,7 @@ class TelaRevisao(QWidget):
             v.hide()
             lp.addWidget(v)
             v.movida.connect(self._mover)
+            v.aproximada.connect(self._aproximar)
             v.clicada.connect(self._clicar)
             v.pintada.connect(self._visto, Qt.ConnectionType.QueuedConnection)
 
@@ -221,7 +223,7 @@ class TelaRevisao(QWidget):
                 duracao = self._duracao(f)
                 video = "" if duracao is None else f"  ·  vídeo de {tempo(duracao)}"
                 v.mostrar(Exibicao(f, tamanhos[f], f"{u.itens.index(f) + 1}{hora}{video}", itens[f].marca, self._indicadores(ind.get(f)),
-                                   len(mostradas) > 1 and f == self.atual, self.zoom and duracao is None, lado, duracao), self.centro)
+                                   len(mostradas) > 1 and f == self.atual, self.zoom and duracao is None, lado, duracao), self.centro, self.aproximacao)
         if self.tocador.id and (self.tocador.id != self.atual or self.tocador.foto is not self._foto_atual()):
             self.tocador.parar()
         self.faixa.mostrar([itens[f] for f in lista], [u.itens.index(f) + 1 for f in lista], self.pos,
@@ -341,6 +343,10 @@ class TelaRevisao(QWidget):
         for v in self.vistas:
             v.centro = centro
             v.update()
+
+    def _aproximar(self, aproximacao: float, centro: QPointF):
+        self.zoom, self.aproximacao, self.centro = aproximacao > 0, aproximacao or 1.0, centro
+        self.atualizar()
 
     def _clicar(self, id_: str):
         if id_ == self.atual and self._duracao(id_) is not None:
@@ -487,7 +493,7 @@ class TelaRevisao(QWidget):
     def alternar_zoom(self):
         if self._duracao(self.atual) is not None:
             return self.avisar("O zoom vale só para fotos")
-        self.zoom, self.centro = not self.zoom, QPointF(0.5, 0.5)
+        self.zoom, self.aproximacao, self.centro = not self.zoom, 1.0, QPointF(0.5, 0.5)
         self.atualizar()
 
     def alternar_indicadores(self):

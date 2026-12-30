@@ -123,6 +123,7 @@ Toda ação da revisão tem atalho. P, X e U seguem o Lightroom. **[suposição:
 | V | Alternar entre ver todos e ver só os escolhidos (só em grupos) |
 | C | Comparar lado a lado (no trecho de avulsas, com o item seguinte) |
 | Z | Zoom, sincronizado na comparação |
+| Rodinha do mouse | Aproximar ou afastar a foto no ponto apontado, também sincronizado |
 | T | Mostrar ou esconder os indicadores técnicos |
 | Espaço | Tocar ou pausar o vídeo |
 | Enter | Concluir o grupo ou o trecho e ir ao próximo pendente |

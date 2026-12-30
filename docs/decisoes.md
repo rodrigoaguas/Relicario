@@ -32,6 +32,8 @@ Escolhas feitas durante o desenvolvimento que não estavam no [brief](brief-reli
 | Um arquivo que some ou fica ilegível sai de vista, mas suas decisões continuam guardadas | Uma falha passageira não pode custar trabalho |
 | Um item só conta como visto quando sua imagem aparece na tela | Passar rápido demais não é ver |
 | C compara o item atual com o seguinte. Vendo só os escolhidos, compara até 4 | Cabe na tela |
+| A rodinha vai da foto inteira até o dobro do zoom da tecla Z, em passos de 25%. Z volta à foto inteira | Aproxima só o necessário, no ponto que interessa |
+| Na aproximação leve, a tela usa a versão reduzida | Evita abrir o arquivo inteiro sem ganho de detalhe |
 | O banco guarda os grupos de antes das correções | Permite contar as correções de cada leva ([ADR 0002](adr/0002-agrupar-por-tentativas.md)) |
 
 ## Vídeos
