@@ -14,7 +14,7 @@ from relicario.tela.estilo import Botao
 from relicario.tela.faixa import Faixa
 from relicario.tela.foto import Exibicao, Foto
 from relicario.tela.imagens import Imagens
-from relicario.tela.textos import Cartao, espaco, quantos, tempo
+from relicario.tela.textos import Cartao, espaco, quantos, tempo, velocidade
 from relicario.tela.video import Tocador
 
 ATALHOS = [("← →", "Item anterior ou seguinte"), ("↑ ↓", "Grupo ou trecho anterior ou seguinte"),
@@ -23,7 +23,8 @@ ATALHOS = [("← →", "Item anterior ou seguinte"), ("↑ ↓", "Grupo ou trech
            ("V", "Ver todos ou só os escolhidos (só em grupos)"), ("C", "Comparar lado a lado"),
            ("Z", "Zoom nas fotos, sincronizado na comparação; arraste para mover"),
            ("Rodinha", "Aproximar ou afastar a foto no ponto apontado"), ("T", "Mostrar ou esconder os indicadores técnicos"),
-           ("Espaço", "Tocar ou pausar o vídeo"), ("Enter", "Concluir e ir ao próximo pendente"), ("Ctrl + Z", "Desfazer"),
+           ("Espaço", "Tocar ou pausar o vídeo; clique na barra para ir a outro ponto"),
+           ("L", "Mudar a velocidade do vídeo: 1x, 1,25x, 1,5x ou 2x"), ("Enter", "Concluir e ir ao próximo pendente"), ("Ctrl + Z", "Desfazer"),
            ("S", "Dividir o grupo a partir deste item"), ("J", "Juntar com o grupo seguinte"), ("R", "Tirar este item do grupo"),
            ("I", "Incluir no grupo a avulsa do mesmo tipo, de horário mais próximo"), ("E", "Aplicar decisões: conferir o que sai e enviar à Lixeira"), ("?", "Mostrar os atalhos")]
 COMPARADAS = 4
@@ -112,6 +113,9 @@ class TelaRevisao(QWidget):
 
         self.tocador = Tocador(self.palco)
         self.tocador.falhou.connect(self.avisar)
+        for v in self.vistas:
+            v.posicionada.connect(self.tocador.posicionar)
+            v.velocidade_clicada.connect(self.mudar_velocidade)
 
         self.faixa = Faixa(self.imagens)
         self.faixa.escolhida.connect(self.ir_para)
@@ -153,7 +157,7 @@ class TelaRevisao(QWidget):
         self.contagem.setFixedHeight(66)
         l.addWidget(self.contagem)
         self.botoes: dict[str, Botao] = {}
-        self.acoes = {"E": self.abrir_conferencia}
+        self.acoes = {"E": self.abrir_conferencia, "L": self.mudar_velocidade}
         for bloco in ((("Concluir", "Enter", self.concluir),),
                       (("Fica", "P", lambda: self.marcar("fica")), ("Sai", "X", lambda: self.marcar("sai")),
                        ("Tirar a marca", "U", lambda: self.marcar(None)), ("Fica só este", "F", self.fica_so_este),
@@ -489,6 +493,12 @@ class TelaRevisao(QWidget):
         if self.tocador.id != self.atual and na_nuvem([caminho]):
             return self.avisar("Este vídeo está só na nuvem. Para tocar, baixe-o pelo OneDrive")
         self.tocador.alternar(self._foto_atual(), caminho)
+
+    def mudar_velocidade(self):
+        if self._duracao(self.atual) is None:
+            return self.avisar("Este item não é um vídeo")
+        self.tocador.mudar_velocidade()
+        self.avisar(f"Velocidade: {velocidade(self.tocador.velocidade)}")
 
     def alternar_zoom(self):
         if self._duracao(self.atual) is not None:

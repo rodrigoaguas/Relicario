@@ -44,19 +44,23 @@ def icone(p: QPainter, area: QRectF, qual: str, tamanho: int, cor: str):
     p.restore()
 
 
+def largura_etiqueta(p: QPainter, partes: list[tuple[str, str]], simbolo="") -> float:
+    m = QFontMetricsF(p.font())
+    return sum(m.horizontalAdvance(t) for t, _ in partes) + 12 * (len(partes) - 1) + 20 + (20 if simbolo else 0)
+
+
 def etiqueta(p: QPainter, x: float, y: float, partes: list[tuple[str, str]], fundo="#c0101010", simbolo="") -> float:
     """Texto curto sobre a foto. partes: (texto, cor). Devolve a largura."""
     m = QFontMetricsF(p.font())
     larguras = [m.horizontalAdvance(t) for t, _ in partes]
-    folga_icone = 20 if simbolo else 0
-    total = sum(larguras) + 12 * (len(partes) - 1) + 20 + folga_icone
+    total = largura_etiqueta(p, partes, simbolo)
     p.setPen(Qt.PenStyle.NoPen)
     p.setBrush(QColor(fundo))
     p.drawRoundedRect(QRectF(x, y, total, 28), 6, 6)
     cursor = x + 10
     if simbolo:
         icone(p, QRectF(cursor, y, 16, 28), simbolo, 9, partes[0][1])
-        cursor += folga_icone
+        cursor += 20
     for (texto, cor), largura in zip(partes, larguras):
         p.setPen(QColor(cor))
         p.drawText(QRectF(cursor, y, largura + 2, 28), Qt.AlignmentFlag.AlignVCenter, texto)

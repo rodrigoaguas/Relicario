@@ -126,6 +126,8 @@ Toda ação da revisão tem atalho. P, X e U seguem o Lightroom. **[suposição:
 | Rodinha do mouse | Aproximar ou afastar a foto no ponto apontado, também sincronizado |
 | T | Mostrar ou esconder os indicadores técnicos |
 | Espaço | Tocar ou pausar o vídeo |
+| L | Mudar a velocidade do vídeo: 1x, 1,25x, 1,5x ou 2x |
+| Clique na barra do vídeo | Ir para aquele ponto; também vale arrastar |
 | Enter | Concluir o grupo ou o trecho e ir ao próximo pendente |
 | Ctrl + Z | Desfazer |
 | S | Dividir o grupo a partir deste item |

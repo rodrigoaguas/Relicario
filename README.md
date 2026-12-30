@@ -29,6 +29,7 @@ As imagens das capturas são desenhos feitos para o exemplo. No Linux, a tela é
 - Agrupa fotos pela sequência de cada celular, pela composição, pelas pessoas e pela semelhança.
 - Agrupa vídeos gravados ao mesmo tempo ou em sequência, na mesma cena.
 - Mostra grupos e fotos avulsas em uma só linha do tempo, com comparação lado a lado e zoom pela rodinha do mouse, no ponto apontado.
+- Toca os vídeos em 1x, 1,25x, 1,5x ou 2x. Um clique na barra leva a qualquer ponto.
 - Salva cada decisão na hora. Dá para fechar e continuar depois.
 - Reconhece arquivos do OneDrive que estão só na nuvem e pergunta antes de baixá-los.
 

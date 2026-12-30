@@ -294,6 +294,60 @@ class Tela(Base):
         self.assertFalse(self.t.tocador.tocando)
         self.assertEqual(self.t.tocador.id, "v1")
 
+    def test_barra_leva_ao_ponto_clicado_ou_arrastado(self):
+        foto = self.t.vistas[0]
+        self.tocar()
+        player = self.t.tocador.player
+        self.tecla(K.Key_Space)
+        self.esperar(lambda: not self.t.tocador.tocando)
+        foto.grab()
+
+        def ponto(fracao):
+            return QPointF(foto._barra.x() + foto._barra.width() * fracao, foto._barra.center().y() + 8).toPoint()
+        QTest.mouseClick(foto, Qt.MouseButton.LeftButton, pos=ponto(0.75))
+        self.assertAlmostEqual(player.position() / player.duration(), 0.75, delta=0.02)
+        self.assertAlmostEqual(foto.andamento[0], 1.5, delta=0.05)
+        QTest.mousePress(foto, Qt.MouseButton.LeftButton, pos=ponto(0.5))
+        QTest.mouseMove(foto, ponto(0.25))
+        self.assertAlmostEqual(player.position() / player.duration(), 0.25, delta=0.02)
+        QTest.mouseMove(foto, ponto(-3))  # fora da barra, vale a ponta
+        self.assertEqual(player.position(), 0)
+        QTest.mouseRelease(foto, Qt.MouseButton.LeftButton, pos=ponto(0.25))
+        QTest.mouseMove(foto, ponto(0.75))  # solto, não arrasta mais
+        self.assertEqual((player.position(), self.t.tocador.tocando, self.t.tocador.id), (0, False, "v1"))
+
+    def test_levar_ao_fim_enquanto_toca_volta_a_miniatura(self):
+        foto = self.t.vistas[0]
+        self.tocar()
+        foto.grab()
+        barra = foto._barra
+        QTest.mousePress(foto, Qt.MouseButton.LeftButton, pos=barra.center().toPoint())
+        QTest.mouseMove(foto, barra.topRight().toPoint() + QPoint(5, 0))
+        self.esperar(lambda: self.t.tocador.id is None)
+        QTest.mouseMove(foto, barra.center().toPoint())
+        QTest.mouseRelease(foto, Qt.MouseButton.LeftButton, pos=barra.center().toPoint())
+        self.assertEqual((foto.andamento, self.t.tocador.id), (None, None))
+
+    def test_velocidade_pela_tecla_e_pelo_mouse(self):
+        foto = self.t.vistas[0]
+        self.tecla(K.Key_L)  # antes de tocar, já vale
+        self.assertEqual((self.t.tocador.velocidade, self.t.recado.text()), (1.25, "Velocidade: 1,25x"))
+        self.tocar()
+        self.assertEqual((self.t.tocador.player.playbackRate(), foto.andamento[3]), (1.25, 1.25))
+        foto.grab()
+        QTest.mouseClick(foto, Qt.MouseButton.LeftButton, pos=foto._velocidade.center().toPoint())
+        self.assertEqual((self.t.tocador.player.playbackRate(), self.t.tocador.tocando), (1.5, True))
+        self.tecla(K.Key_Right)
+        self.tocar()
+        self.assertEqual((self.t.tocador.id, self.t.tocador.player.playbackRate()), ("v2", 1.5))  # continua no seguinte
+        self.tecla(K.Key_L)
+        self.assertEqual(self.t.tocador.player.playbackRate(), 2)
+        self.tecla(K.Key_L)
+        self.assertEqual(self.t.tocador.player.playbackRate(), 1)
+        self.t.ir_ao_item("fa")
+        self.tecla(K.Key_L)
+        self.assertEqual((self.t.tocador.velocidade, self.t.recado.text()), (1, "Este item não é um vídeo"))
+
     def test_para_e_solta_o_arquivo_ao_sair_dele(self):
         for nome, sair in (("outro item", lambda: self.tecla(K.Key_Right)), ("comparação", lambda: self.tecla(K.Key_Enter)),
                            ("ajuda", self.t.mostrar_ajuda), ("outra tela", self.t.hide)):

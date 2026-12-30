@@ -7,7 +7,7 @@ from PySide6.QtWidgets import QWidget
 
 from relicario.tela import estilo
 from relicario.tela.imagens import Imagens, tamanho_ajustado
-from relicario.tela.textos import tempo
+from relicario.tela.textos import tempo, velocidade
 
 MARGEM_VIDEO = 48  # em cima, a legenda; embaixo, o andamento: nada pode ficar sobre o vídeo que toca
 PASSO_RODA = 1.25  # quanto cada passo da rodinha aproxima ou afasta
@@ -31,6 +31,8 @@ class Foto(QWidget):
     movida = Signal(QPointF)   # novo centro do zoom, de 0 a 1
     aproximada = Signal(float, QPointF)  # nova aproximação (0 volta à foto inteira) e novo centro
     clicada = Signal(str)
+    posicionada = Signal(float)  # ponto do vídeo escolhido na barra, de 0 a 1
+    velocidade_clicada = Signal()
     pintada = Signal(object)   # (tipo da imagem, id), quando a foto certa aparece
 
     def __init__(self, imagens: Imagens):
@@ -38,8 +40,10 @@ class Foto(QWidget):
         self.imagens, self.e, self.centro = imagens, None, QPointF(0.5, 0.5)
         self.aproximacao = 1.0  # vezes o zoom da tecla Z
         self._ajustada = (None, None)
-        self.andamento = None  # (posição, duração, tocando), com o vídeo aberto
+        self.andamento = None  # (posição, duração, tocando, velocidade), com o vídeo aberto
+        self._barra = self._velocidade = QRectF()  # onde foram desenhadas
         self._aperto = self._arraste = None
+        self._na_barra = False  # arrastando a posição do vídeo
         self.setMinimumSize(160, 160)
         imagens.chegou.connect(self._chegou)
 
@@ -149,21 +153,41 @@ class Foto(QWidget):
             p.drawEllipse(meio, 34, 34)
             estilo.icone(p, QRectF(meio.x() - 34, meio.y() - 34, 68, 68), estilo.ICONE_TOCAR, 20, estilo.TEXTO)
             return
-        posicao, total, tocando = self.andamento
+        posicao, total, tocando, rapidez = self.andamento
         texto = f"{tempo(posicao)} de {tempo(total)}" + ("" if tocando else "  ·  em pausa")
-        x, y = 24 + estilo.etiqueta(p, 12, self.height() - 38, [(texto, estilo.TEXTO)]), self.height() - 26
-        largura = self.width() - x - 16
+        y = self.height() - 38
+        x = 30 + estilo.etiqueta(p, 12, y, [(texto, estilo.TEXTO)])
+        partes = [(velocidade(rapidez), estilo.TEXTO if rapidez == 1 else estilo.DESTAQUE), ("L", estilo.SUAVE)]
+        lado = estilo.largura_etiqueta(p, partes)
+        self._velocidade = QRectF(self.width() - 12 - lado, y, lado, 28)
+        estilo.etiqueta(p, self._velocidade.x(), y, partes, estilo.REALCE)
+        self._barra = QRectF(x, y + 12, max(0, self._velocidade.x() - 18 - x), 4)
+        feito = self._barra.width() * min(1, posicao / total) if total else 0
         p.setPen(Qt.PenStyle.NoPen)
         p.setBrush(QColor(estilo.BORDA))
-        p.drawRoundedRect(QRectF(x, y, largura, 4), 2, 2)
+        p.drawRoundedRect(self._barra, 2, 2)
         p.setBrush(QColor(estilo.DESTAQUE))
-        p.drawRoundedRect(QRectF(x, y, largura * min(1, posicao / total) if total else 0, 4), 2, 2)
+        p.drawRoundedRect(QRectF(x, y + 12, feito, 4), 2, 2)
+        p.drawEllipse(QPointF(x + feito, y + 14), 7, 7)
+
+    def _posicionar(self, x: float):
+        if self.andamento and self._barra.width():
+            self.posicionada.emit(min(1, max(0, (x - self._barra.x()) / self._barra.width())))
 
     def mousePressEvent(self, e):
-        if e.button() == Qt.MouseButton.LeftButton:
+        if e.button() != Qt.MouseButton.LeftButton:
+            return
+        if self.andamento and self._velocidade.contains(e.position()):
+            self.velocidade_clicada.emit()
+        elif self.andamento and self._barra.adjusted(-9, -14, 9, 20).contains(e.position()):  # a barra é fina: vale também em volta
+            self._na_barra = True
+            self._posicionar(e.position().x())
+        else:
             self._aperto = self._arraste = e.position()
 
     def mouseMoveEvent(self, e):
+        if self._na_barra:
+            return self._posicionar(e.position().x())
         if self._arraste is None or not self.e.zoom:
             return
         d, t = (e.position() - self._arraste) * self.devicePixelRatioF(), self._tamanho_no_zoom()
@@ -199,5 +223,6 @@ class Foto(QWidget):
     def mouseReleaseEvent(self, e):
         parado = self._aperto is not None and (e.position() - self._aperto).manhattanLength() < 6
         self._aperto = self._arraste = None
+        self._na_barra = False
         if parado and self.e:
             self.clicada.emit(self.e.id)

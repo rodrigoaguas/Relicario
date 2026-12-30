@@ -8,6 +8,8 @@ from PySide6.QtWidgets import QWidget
 
 from relicario.tela.foto import Foto
 
+VELOCIDADES = (1.0, 1.25, 1.5, 2.0)
+
 
 class Tocador(QObject):
     falhou = Signal(str)
@@ -15,6 +17,7 @@ class Tocador(QObject):
     def __init__(self, palco: QWidget):
         super().__init__(palco)
         self.palco, self.foto, self.id = palco, None, None
+        self.velocidade = VELOCIDADES[0]  # continua a mesma no vídeo seguinte
         self.player = self.quadro = self.som = None  # criados no primeiro uso: abrir o som demora
 
     def _criar(self):
@@ -25,6 +28,7 @@ class Tocador(QObject):
         self.player = QMediaPlayer(self)
         self.player.setAudioOutput(self.som)
         self.player.setVideoOutput(self.quadro)
+        self.player.setPlaybackRate(self.velocidade)
         self.player.positionChanged.connect(self._andou)
         self.player.playbackStateChanged.connect(self._andou)
         self.player.mediaStatusChanged.connect(self._mudou)
@@ -46,6 +50,18 @@ class Tocador(QObject):
         self.player.setSource(QUrl.fromLocalFile(str(caminho)))
         self.player.play()
 
+    def posicionar(self, fracao: float):
+        """Vai para um ponto do vídeo aberto, de 0 a 1. Em pausa, continua em pausa."""
+        if self.id is not None:
+            self.player.setPosition(round(fracao * self.player.duration()))
+
+    def mudar_velocidade(self):
+        """Passa à velocidade seguinte e, depois da última, volta à normal."""
+        self.velocidade = VELOCIDADES[(VELOCIDADES.index(self.velocidade) + 1) % len(VELOCIDADES)]
+        if self.player:
+            self.player.setPlaybackRate(self.velocidade)
+            self._andou()
+
     def parar(self):
         """Volta à miniatura e solta o arquivo."""
         if self.id is None:
@@ -66,7 +82,7 @@ class Tocador(QObject):
         if self.id is None:
             return
         posicao, total = self.player.position(), self.player.duration()
-        self.foto.andamento = (posicao / 1000, total / 1000, self.tocando)
+        self.foto.andamento = (posicao / 1000, total / 1000, self.tocando, self.velocidade)
         self.foto.update()
         if posicao > 0 and self.quadro.isHidden():  # antes do primeiro quadro, continua a miniatura
             self._posicionar()

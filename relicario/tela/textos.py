@@ -26,6 +26,11 @@ def tempo(segundos: float) -> str:
     return f"{m // 60}:{m % 60:02}:{s:02}" if m >= 60 else f"{m}:{s:02}"
 
 
+def velocidade(v: float) -> str:
+    """1x ou 1,25x"""
+    return f"{v:g}x".replace(".", ",")
+
+
 def fotos_e_videos(tipos: list[str]) -> str:
     videos = tipos.count("video")
     partes = [quantos(len(tipos) - videos, "foto", "fotos")] if len(tipos) > videos or not videos else []

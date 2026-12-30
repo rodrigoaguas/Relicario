@@ -44,6 +44,9 @@ Escolhas feitas durante o desenvolvimento que não estavam no [brief](brief-reli
 | A hora vem, nesta ordem, da hora local gravada pela Apple, do nome do arquivo e do MP4. No Android, a duração é descontada da hora do MP4 | O Android grava a hora ao fechar o arquivo. Não foi confirmado para cada marca |
 | Sem fuso no arquivo, vale o do computador | É o melhor palpite. Vídeos de viagem podem ficar fora de ordem |
 | Vídeos recebidos por mensageiro ficam com data incerta | A data é a do recebimento |
+| A velocidade escolhida vale também para os vídeos seguintes, até fechar a pasta | Quem revisa muitos vídeos não precisa escolher de novo em cada um |
+| A barra do vídeo só funciona com ele aberto, tocando ou em pausa | Antes disso, um clique toca o vídeo desde o começo |
+| Levar a barra ao fim com o vídeo tocando volta à miniatura. Em pausa, mostra o último quadro | É o mesmo que acontece quando o vídeo termina sozinho |
 | O zoom só funciona em fotos | Pode ser acrescentado depois |
 
 ## Envio à Lixeira
