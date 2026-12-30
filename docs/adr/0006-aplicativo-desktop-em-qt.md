@@ -1,6 +1,6 @@
 # ADR 0006: Aplicativo desktop em Qt
 
-**Situação:** aceita. Decidida pelo dono do produto em 28/12/2026.
+**Situação:** aceita. Decidida pelo dono do produto em 28/12/2026. Ampliada em 29/12/2026: o programa funciona também no Linux ([ADR 0009](0009-funcionar-tambem-no-linux.md)).
 
 ## Contexto
 

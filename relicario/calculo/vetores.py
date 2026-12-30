@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 import onnxruntime
 
-onnxruntime.disable_telemetry_events()  # vem ligada nas versões oficiais
+onnxruntime.disable_telemetry_events()  # no Windows; no Linux, relicario/__init__.py já a impediu
 
 LADO_MAIOR_PX = 224
 LOTE = 16

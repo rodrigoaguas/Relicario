@@ -1,7 +1,7 @@
 ---
 title: "Arquitetura do MVP do Relicário"
 status: aceita
-updated: 2026-12-28
+updated: 2026-12-29
 sources: [brief-relicario.md, APRENDIZADOS.md]
 ---
 
@@ -19,19 +19,20 @@ Programa local, de um só usuário. O escopo é o do [brief](brief-relicario.md)
 - [0006: aplicativo desktop em Qt](adr/0006-aplicativo-desktop-em-qt.md)
 - [0007: limpar o acervo no OneDrive](adr/0007-limpar-o-acervo.md)
 - [0008: nada é baixado da nuvem sem licença](adr/0008-nada-e-baixado-sem-licenca.md)
+- [0009: funcionar também no Linux](adr/0009-funcionar-tambem-no-linux.md)
 
 As escolhas menores estão em [decisões menores](decisoes.md).
 
 ## 1. Onde roda
 
-**Decisão (28/12/2026):** o Relicário é um aplicativo desktop que roda direto no Windows, com tela em Qt e sem servidor. O WSL serve só para o desenvolvimento.
+**Decisão (28/12/2026, ampliada em 29/12/2026):** o Relicário é um aplicativo desktop que roda direto no Windows ou no Linux, com tela em Qt e sem servidor. O WSL serve só para o desenvolvimento.
 
-- **Descartes:** só a execução no Windows efetiva. No WSL, o programa analisa e revisa, mas recusa efetivar. Assim há um único caminho de descarte para proteger.
+- **Descartes:** cada sistema tem o seu módulo de lixeira, com as mesmas funções. No WSL, o programa analisa e revisa, mas recusa efetivar.
 - **Código:** o mesmo nos dois ambientes, com caminhos por `pathlib` e sem comandos do shell.
-- **Testes:** os da lixeira rodam no Windows, com arquivos sintéticos. Os demais rodam nos dois.
+- **Testes:** os de cada lixeira rodam no seu sistema, com arquivos sintéticos. Os demais rodam nos dois. O GitHub roda tudo no Windows e no Linux.
 - **Primeira entrega:** comprovou no Windows o modelo visual, a lixeira e a tela. O protótipo só havia testado a lixeira do Windows pela ponte do WSL.
 
-**Por quê:** é o cenário normal de quem usa Windows e dá acesso direto à lixeira. A velocidade pesou pouco: a ponte do WSL leu arquivos sintéticos do `C:` a 232 MiB/s.
+**Por quê:** é o cenário normal de quem usa o computador e dá acesso direto à lixeira. A velocidade pesou pouco: a ponte do WSL leu arquivos sintéticos do `C:` a 232 MiB/s.
 
 ## 2. O que vem do protótipo
 
@@ -52,7 +53,7 @@ As escolhas menores estão em [decisões menores](decisoes.md).
 
 ## 3. Onde ficam análise, miniaturas e decisões
 
-**Decisão (28/12/2026):** cada leva tem uma pasta em `%LOCALAPPDATA%\Relicario\levas\`. Na pasta das fotos, o programa só cria o arquivo de teste da lixeira. Assim, as miniaturas não sobem para o OneDrive.
+**Decisão (28/12/2026):** cada leva tem uma pasta em `%LOCALAPPDATA%\Relicario\levas\` ou, no Linux, em `~/.local/share/Relicario/levas/`. Na pasta das fotos, o programa só cria o arquivo de teste da lixeira. Assim, as miniaturas não sobem para o OneDrive.
 
 | O que | Onde | Se for perdido |
 |---|---|---|
@@ -70,24 +71,32 @@ Cada ação da pessoa é uma transação: grava tudo ou nada. Atualizar o progra
 
 ## 4. Segurança dos descartes
 
-**Decisão (28/12/2026):** os descartes usam a interface do próprio Windows (`IFileOperation`, via pywin32), e não o Send2Trash. Ela permite cancelar antes de uma exclusão definitiva e informa onde o item ficou na lixeira. Sem o pywin32, o Send2Trash recorre em silêncio a uma chamada antiga, que não avisa quando apaga de vez.
+**No Windows (28/12/2026):** os descartes usam a interface do próprio sistema (`IFileOperation`, via pywin32), e não o Send2Trash. Ela permite cancelar antes de uma exclusão definitiva e informa onde o item ficou na lixeira. Sem o pywin32, o Send2Trash recorre em silêncio a uma chamada antiga, que não avisa quando apaga de vez.
+
+**No Linux (29/12/2026):** um módulo próprio segue o [padrão de lixeira da freedesktop.org](https://specifications.freedesktop.org/trash/1.0/), o mesmo do GNOME e do KDE ([ADR 0009](adr/0009-funcionar-tambem-no-linux.md)).
+- **Só move, nunca copia e apaga.** Mover dentro do mesmo sistema de arquivos acontece por inteiro ou não acontece.
+- **Escolhe a lixeira do disco:** a pessoal, se as fotos estão no mesmo sistema de arquivos dela; senão, a da raiz do disco em que estão.
+- **Recusa** pastas de rede, discos virtuais e lixeiras que não pertencem ao usuário.
+- **Anota a origem antes de mover**, para que qualquer gerenciador de arquivos possa restaurar.
 
 **Cada efetivação:**
 1. **Testa a lixeira** com um arquivo próprio, enviado e localizado na lixeira. Se falhar, nada é descartado.
-2. **Confere o espaço:** a soma dos descartes precisa caber no espaço livre da lixeira, porque o Windows pode remover de vez os itens mais antigos quando ela passa do limite. Se não couber, avisa e não envia nada.
+2. **Confere o espaço:** a soma dos descartes precisa caber no espaço livre da lixeira, porque o Windows pode remover de vez os itens mais antigos quando ela passa do limite. Se não couber, avisa e não envia nada. O padrão do Linux não tem limite.
 3. **Confere cada arquivo:** pertence à leva, está concluído como "sai" e tem o mesmo tamanho e data da análise. Se algo mudou, fica onde está.
 4. **Envia um por um**, com registro no banco antes e depois. Se o programa cair, ao reabrir verifica o arquivo em andamento.
 5. **Confirma a chegada:** só conta como enviado o que foi localizado na lixeira. Arquivo sumido sem confirmação interrompe o lote e gera aviso.
 
 **Proteções permanentes:**
-- Só o módulo da lixeira toca nas fotos. Um teste automático falha se outro módulo apagar, mover ou renomear algo fora da pasta de dados.
+- Só os módulos da lixeira tocam nas fotos. Um teste automático falha se outro módulo apagar, mover ou renomear algo fora da pasta de dados.
 - Não existe código para esvaziar a lixeira nem apagar itens dentro dela.
 - Pastas do OneDrive geram um aviso extra antes de efetivar.
 - Arquivos só na nuvem são listados sem baixar. A análise pergunta antes de baixar, e o envio só aceita o que tem cópia no computador.
 
-**Bloqueio até comprovar:** a efetivação só é liberada depois de testes no Windows, com arquivos sintéticos, de envio, restauração, arquivo grande demais, lixeira quase cheia e lixeira desligada. Falta também confirmar a remoção automática dos itens mais antigos.
+**Bloqueio até comprovar, no Windows:** a efetivação só é liberada depois de testes no Windows, com arquivos sintéticos, de envio, restauração, arquivo grande demais, lixeira quase cheia e lixeira desligada. Falta também confirmar a remoção automática dos itens mais antigos.
 
 **Resultado (28/12/2026):** a prova passou. Arquivo maior que o limite total da lixeira era apagado de vez sem aviso ao programa; agora, além da conferência prévia, o Windows pergunta antes. A remoção automática não ocorreu logo depois de passar do limite; o programa continua sem ultrapassá-lo.
+
+**Conferência no Linux (29/12/2026):** em um Ubuntu 24.04 limpo, com arquivos sintéticos, o `gio` (do GNOME) e o `trash-cli` listaram o que o programa enviou, com nome e pasta de origem, e os arquivos restaurados voltaram idênticos. Entre discos, o sistema recusou o movimento, e o arquivo ficou no lugar. Aqui não há bloqueio prévio: não existe limite que leve o sistema a apagar de vez, e o teste com arquivo próprio continua a cada efetivação.
 
 ## 5. Desempenho, só com o processador
 
@@ -115,7 +124,7 @@ Cada ação da pessoa é uma transação: grava tudo ou nada. Atualizar o progra
 | `calculo/` | Vetores, composição, rostos, agrupamento, indicadores e vídeos | Escolher pastas ou gravar arquivos |
 | `leva` | Inventário, caminhos, banco, cache e ordem da análise | Alterar a pasta das fotos |
 | `revisao` | Regras: marcar, concluir, desfazer, mudar grupos, linha do tempo | Conhecer a tela ou tocar em arquivos |
-| `lixeira` | Teste, envio e confirmação | Decidir o que sai |
+| `lixeira` e `lixeira_linux` | Teste, envio e confirmação, um por sistema | Decidir o que sai |
 | `tela/` | Janela em Qt: mostrar e receber comandos | Conter regras da revisão ou alterar as fotos |
 
 A tela chama as demais partes diretamente. O cálculo não depende de nenhuma delas.

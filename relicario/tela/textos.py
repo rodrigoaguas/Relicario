@@ -1,4 +1,6 @@
 """Textos e mensagens comuns às telas."""
+import sys
+
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
@@ -7,6 +9,7 @@ from relicario.tela.estilo import Botao
 
 
 LARGURA_TEXTO = 860
+LIXEIRA = "Lixeira do Windows" if sys.platform == "win32" else "Lixeira do sistema"
 
 
 def quantos(n: int, um: str, varios: str) -> str:

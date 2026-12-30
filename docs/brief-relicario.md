@@ -18,8 +18,8 @@ O programa lê uma pasta, reúne as fotos e os vídeos da mesma cena e oferece u
 
 ## 3. Usuário e contexto
 
-- Uso pessoal, em um computador Windows comum, sem exigir placa de vídeo.
-- Aplicativo desktop para Windows. O WSL serve só para o desenvolvimento.
+- Uso pessoal, em um computador comum, sem exigir placa de vídeo.
+- Aplicativo desktop para Windows e Linux ([ADR 0009](adr/0009-funcionar-tambem-no-linux.md)). O WSL serve só para o desenvolvimento.
 - O usuário copia os arquivos do celular manualmente e pode juntar os de mais de um celular.
 - O acervo definitivo fica no OneDrive, em pastas por ano e evento. O usuário organiza e leva o resultado para lá por conta própria.
 - Tudo é processado no computador, sem serviços externos.
@@ -198,7 +198,7 @@ Nem toda pasta tem lixeira. Em pastas de rede, em alguns discos externos e para 
 
 1. Antes de efetivar, o programa testa com um arquivo próprio se a lixeira funciona naquela pasta.
 2. Se não funcionar, ou se um arquivo não couber, ele **não apaga**: avisa e mantém o arquivo.
-3. Só o programa rodando direto no Windows efetiva descartes, sempre pela lixeira do Windows. No WSL, usado no desenvolvimento, ele analisa e revisa, mas não efetiva.
+3. Os descartes vão sempre para a lixeira do sistema em uso, Windows ou Linux. No WSL, usado no desenvolvimento, o programa analisa e revisa, mas não efetiva: o que fosse enviado não apareceria na Lixeira do Windows.
 
 ## 8. Fluxo principal
 

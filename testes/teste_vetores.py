@@ -1,6 +1,10 @@
 """O modelo precisa dar os mesmos vetores do protótipo, com que o agrupamento foi calibrado.
 referencia_vetores.npz: imagens sintéticas preparadas e os vetores do PyTorch no protótipo.
 Uso: python -m unittest testes.teste_vetores"""
+import os
+import subprocess
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -21,6 +25,15 @@ class Vetores(unittest.TestCase):
                 for obtido, nome in zip(ex.rodar(ref[f"x{k}"]), "cp"):
                     cosseno = (normalizar(obtido) * normalizar(ref[f"{nome}{k}"])).sum(axis=1)
                     self.assertGreater(cosseno.min(), 0.99999)
+
+    @unittest.skipUnless(sys.platform == "linux" and modelo_visual().exists(), "no Windows, a biblioteca não usa a rede")
+    def test_o_onnx_runtime_nao_cria_identificador_nem_fila_de_eventos(self):
+        codigo = "import sys; from relicario.calculo.vetores import Executor; Executor(sys.argv[1])"
+        with tempfile.TemporaryDirectory() as t:
+            ambiente = {k: v for k, v in os.environ.items() if k not in ("ORT_DISABLE_TELEMETRY", "XDG_CACHE_HOME")} | {"HOME": t}
+            subprocess.run([sys.executable, "-B", "-c", codigo, str(modelo_visual())], env=ambiente, check=True,
+                           cwd=Path(__file__).parents[1])
+            self.assertEqual(list(Path(t).rglob("*")), [])
 
     def test_lotes_mantem_ordem_e_quantidade(self):
         class Sessao:

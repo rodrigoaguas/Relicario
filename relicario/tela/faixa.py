@@ -75,9 +75,7 @@ class Faixa(QWidget):
                 p.setPen(Qt.PenStyle.NoPen)
                 p.setBrush(QColor(estilo.FICA if item.marca == "fica" else estilo.SAI))
                 p.drawEllipse(bola)
-                p.setPen(QColor(estilo.SOBRE_COR))
-                p.setFont(QFont(estilo.FONTE_ICONES, 9))
-                p.drawText(bola, Qt.AlignmentFlag.AlignCenter, estilo.ICONE_FICA if item.marca == "fica" else estilo.ICONE_SAI)
+                estilo.icone(p, bola, estilo.ICONE_FICA if item.marca == "fica" else estilo.ICONE_SAI, 9, estilo.SOBRE_COR)
 
     def _miniatura(self, p: QPainter, a: QRectF, item: Item):
         im = self.imagens.pegar("mini", item.id)

@@ -1,4 +1,4 @@
-"""Recusas da lixeira, no Windows e só com arquivos sintéticos na pasta temporária.
+"""Recusas da lixeira do Windows e só com arquivos sintéticos na pasta temporária.
 Uso: python -m unittest testes.teste_lixeira"""
 import sys
 import tempfile
@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest import mock
 
 if sys.platform != "win32":
-    raise unittest.SkipTest("a lixeira só é testada no Windows")
+    raise unittest.SkipTest("a do Linux é testada em teste_lixeira_linux.py")
 
 from win32com.shell import shellcon
 

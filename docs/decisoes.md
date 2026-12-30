@@ -50,13 +50,18 @@ Escolhas feitas durante o desenvolvimento que não estavam no [brief](brief-reli
 
 | Decisão | Por quê |
 |---|---|
-| O envio só é liberado por uma prova feita em cada computador, e refeita se `relicario/lixeira.py` mudar | Os limites da Lixeira dependem do Windows de cada um |
+| No Windows, o envio só é liberado por uma prova feita em cada computador, e refeita se `relicario/lixeira.py` mudar | Os limites da Lixeira dependem do Windows de cada um |
 | A etapa se chama "Aplicar decisões", e o botão final diz exatamente o que faz, como "Enviar 34 fotos à Lixeira" | Nome genérico para a etapa, nome exato para a ação sobre os arquivos |
 | Concluir a última unidade pendente abre a conferência | É o passo seguinte natural. Nada é enviado sem confirmação |
 | A tecla E abre a conferência a qualquer momento | O brief não previa atalho |
 | Um arquivo restaurado pela Lixeira volta pendente e sem marca | A pessoa o resgatou de propósito |
 | Se a foto que ficava no grupo sumiu ou mudou, as outras não são enviadas | Elas saíam porque aquela ficava |
 | Se uma política do Windows define o limite da Lixeira, o programa recusa o envio | As fontes divergem sobre como calcular esse limite |
+| No Linux, o envio não pede prova prévia | O programa só move dentro do mesmo disco, e a lixeira não tem limite. O teste com arquivo próprio continua a cada envio |
+| No Linux, o arquivo recebe um código sorteado no nome dentro da lixeira | Nunca toma o lugar de outro. O gerenciador de arquivos mostra o nome original e o devolve ao restaurar |
+| No Linux, pastas de rede são recusadas | O padrão permite recusar, e a lixeira delas costuma não aparecer para a pessoa |
+| No WSL, o envio é recusado | O que fosse enviado não apareceria na Lixeira do Windows |
+| A listagem ignora as pastas de lixeira na raiz de um disco | O que já foi descartado voltaria à revisão |
 | Um envio apaga o histórico de desfazer | Não há como desfazer decisões sobre o que já saiu |
 
 ## Medição da qualidade
@@ -76,6 +81,8 @@ Escolhas feitas durante o desenvolvimento que não estavam no [brief](brief-reli
 
 - **Cancelar uma exclusão definitiva:** o pywin32 ignora o valor devolvido por `PreDeleteItem`. Só uma exceção cancela.
 - **Arquivo maior que a Lixeira:** `PreDeleteItem` pode indicar que o item iria para a Lixeira quando ele seria apagado de vez. Por isso existem a conferência prévia e a opção `FOF_WANTNUKEWARNING`. Não retire nenhuma das duas.
+- **Telemetria do ONNX Runtime:** no Linux, só a variável `ORT_DISABLE_TELEMETRY`, definida em `relicario/__init__.py` antes de a biblioteca ser carregada, impede o identificador e o envio de eventos. Chamar `disable_telemetry_events()` não basta. Um teste confere.
+- **Mover no Linux:** use só `os.rename`. `shutil.move` copia e apaga quando o destino fica em outro disco.
 - **Confirmação de rostos:** `confirmacao.py` repete os passos e os limites da biblioteca MediaPipe, com que o agrupamento foi calibrado. Mudar um deles pode mudar os grupos.
 - **Modelo visual:** a conversão `Xenova/dinov2-small` falha com fotos que não são quadradas.
 - **Testes com vídeo:** `QTest.qWait` trava com um vídeo tocando. Use um laço de eventos.
@@ -86,4 +93,6 @@ Escolhas feitas durante o desenvolvimento que não estavam no [brief](brief-reli
 - Os limites do agrupamento de vídeos foram calibrados com poucos grupos: 16 no ajuste e 9 na conferência.
 - A ordem dos vídeos reais na linha do tempo não foi conferida especificamente.
 - Não se sabe se o Windows remove itens antigos algum tempo depois de a Lixeira passar do limite. O programa nunca o ultrapassa.
+- No Linux, falta o uso por uma pessoa em um computador com área de trabalho. Os testes foram feitos no Ubuntu do WSL e em um contêiner.
+- No Linux, a restauração pela janela do GNOME ou do KDE não foi testada. O comando `gio trash --restore` (2.80) erra nomes com acento, mesmo em arquivos enviados pelo próprio `gio`.
 - A análise de 634 fotos em até 3 minutos é uma projeção (2,8 minutos), feita com 160 fotos sintéticas.

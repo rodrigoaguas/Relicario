@@ -263,6 +263,14 @@ class Listagem(unittest.TestCase):
         self.assertEqual(([i.arquivo for i in inv.itens], inv.outros), (["a.jpg", "b.MP4"], 1))
         self.assertEqual(len(listar(self.pasta).itens), 5)
 
+    def test_o_que_ja_esta_na_lixeira_do_disco_nao_volta(self):
+        for nome in ("a.jpg", "$RECYCLE.BIN/S-1/$Rx.jpg", ".Trash-1000/files/b.jpg", ".Trash/1000/files/c.jpg", "Trash/d.jpg"):
+            p = self.pasta / nome
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(b"\xff\xd8\xff")
+        self.assertEqual([i.arquivo for i in listar(self.pasta).itens], ["Trash/d.jpg", "a.jpg"])
+        self.assertEqual(partes(self.pasta), Partes(1, 1, 1))
+
     @unittest.skipUnless(sys.platform == "linux", "só o Linux aceita nomes fora do UTF-8")
     def test_nome_invalido_aparece_com_motivo(self):
         with open(os.fsencode(self.pasta) + b"/f\xe9rias.jpg", "wb") as f:

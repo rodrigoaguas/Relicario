@@ -30,3 +30,39 @@ jobs:
         run: python instalar.py
       - name: Testar
         run: '& "$env:LOCALAPPDATA\Relicario\ambiente\Scripts\python.exe" -m unittest discover -s testes -t . -p "teste_*.py"'
+
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Guardar os modelos entre execuções
+        uses: actions/cache@v6
+        with:
+          path: ~/.local/share/Relicario/modelos
+          key: modelos-linux-${{ hashFiles('instalar.py') }}
+      - name: Bibliotecas do sistema
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgssapi-krb5-2 libglib2.0-0t64 libegl1 libgl1 libpulse0 libva2 libva-drm2 libxrandr2 libxkbcommon0 libdbus-1-3 libfontconfig1 dosfstools
+      - name: Instalar
+        run: python instalar.py
+      - name: Montar discos descartáveis
+        run: |
+          for tipo in ext4 vfat; do
+            truncate -s 64M "$RUNNER_TEMP/$tipo.img"
+            mkfs -t $tipo "$RUNNER_TEMP/$tipo.img"
+            sudo mkdir "/mnt/teste-$tipo"
+          done
+          sudo mount -o loop "$RUNNER_TEMP/ext4.img" /mnt/teste-ext4
+          sudo chown "$(id -u)" /mnt/teste-ext4
+          sudo mount -o "loop,utf8,uid=$(id -u)" "$RUNNER_TEMP/vfat.img" /mnt/teste-vfat
+      - name: Testar
+        env:
+          RELICARIO_DISCOS: /mnt/teste-ext4:/mnt/teste-vfat
+        run: ~/.local/share/Relicario/ambiente/bin/python -m unittest discover -s testes -t . -p "teste_*.py"

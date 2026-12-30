@@ -1,8 +1,9 @@
 """Efetivação com uma lixeira de mentira (uma pasta temporária) e arquivos sintéticos.
-A lixeira do Windows é testada em teste_lixeira.py e em prova/prova_lixeira.py.
+As de verdade são testadas em teste_lixeira.py (e prova/prova_lixeira.py), no Windows, e em teste_lixeira_linux.py.
 Uso: python -m unittest testes.teste_efetivacao"""
 import ast
 import os
+import sys
 import tempfile
 import unittest
 from contextlib import nullcontext
@@ -276,12 +277,27 @@ class Efetivar(unittest.TestCase):
             self.assertIn("Não foi possível conferir", E.verificar_interrompidos(self.pasta, self.leva, self.lixeira))
         self.assertEqual(self.estados(), ["enviando"])
 
-    def test_sem_a_prova_de_limites_nada_e_enviado(self):
+    def test_bloqueado_nada_e_enviado(self):
         self.decidir()
-        with mock.patch.object(E, "selo_lixeira", lambda: self.leva / "não existe"):
+        with mock.patch.object(E, "impedimento", lambda: "Envio bloqueado"):
             r = E.efetivar(self.pasta, self.leva, self.r.descartes())
-        self.assertTrue(r.alerta)
-        self.assertEqual(len(self.na_pasta()), 5)
+        self.assertEqual((r.alerta, len(self.na_pasta())), ("Envio bloqueado", 5))
+
+    @unittest.skipUnless(sys.platform == "win32", "a prova de limites é só do Windows")
+    def test_sem_a_prova_de_limites_o_windows_fica_bloqueado(self):
+        with mock.patch.object(E, "selo_lixeira", lambda: self.leva / "não existe"):
+            self.assertIn("falta a prova", E.impedimento())
+
+    def test_onde_o_programa_envia(self):
+        with mock.patch.object(E.sys, "platform", "linux"):
+            with mock.patch.object(E.lixeira_linux, "no_wsl", lambda: False):
+                self.assertIs(E._lixeira(), E.lixeira_linux)
+                self.assertIsNone(E.impedimento())
+            with mock.patch.object(E.lixeira_linux, "no_wsl", lambda: True):
+                self.assertIn("WSL", E.impedimento())
+                self.assertEqual(E.verificar_interrompidos(self.pasta, self.leva), "")
+        with mock.patch.object(E.sys, "platform", "darwin"):
+            self.assertIn("só funciona no Windows e no Linux", E.impedimento())
 
     def test_onedrive(self):
         with mock.patch.dict(os.environ, {"OneDrive": str(self.pasta)}):
@@ -300,6 +316,11 @@ class SoALixeiraTocaNasFotos(unittest.TestCase):
         ("lixeira.py", "unlink"),          # o arquivo de teste
         ("lixeira.py", "write_text"),      # o arquivo de teste
         ("lixeira.py", "DeleteItem"),
+        ("lixeira_linux.py", "rename"),            # o envio
+        ("lixeira_linux.py", "open para gravar"),  # a anotação de origem, na lixeira
+        ("lixeira_linux.py", "unlink"),            # a anotação de um envio recusado e o arquivo de teste
+        ("lixeira_linux.py", "write_text"),        # o arquivo de teste
+        ("tela/estilo.py", "save"),        # o estado do pincel, ao desenhar um ícone
         ("tela/textos.py", "move"), ("tela/revisao.py", "move"),  # posição de um aviso na janela
     }
     PROIBIDOS = {"unlink", "remove", "rename", "replace", "rmdir", "rmtree", "move", "removedirs", "renames", "truncate",

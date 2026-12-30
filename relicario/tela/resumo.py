@@ -9,7 +9,7 @@ from relicario.revisao import Revisao
 from relicario.tela import estilo
 from relicario.tela.estilo import Botao
 from relicario.tela.imagens import Imagens
-from relicario.tela.textos import Cartao, espaco, fotos_e_videos, quantos, tempo
+from relicario.tela.textos import LIXEIRA, Cartao, espaco, fotos_e_videos, quantos, tempo
 
 LADO, PASSO, TITULO = 132, 142, 40
 
@@ -120,7 +120,7 @@ class TelaResumo(QWidget):
             detalhe.append(f"{quantos(total - feitas, 'unidade ainda pendente', 'unidades ainda pendentes')}: "
                            "o que não foi concluído não entra aqui.")
         if n:
-            detalhe.append("O espaço só é liberado quando você esvaziar a Lixeira do Windows.")
+            detalhe.append(f"O espaço só é liberado quando você esvaziar a {LIXEIRA}.")
         alertas = [impedimento] if impedimento and n else []
         if onedrive and n:
             alertas.append("Esta pasta está no OneDrive: o que sair daqui some também na nuvem e para quem a compartilha. "
@@ -128,7 +128,7 @@ class TelaResumo(QWidget):
         self.baixar = n and distantes[0]
         if self.baixar:
             alertas.append(f"{quantos(distantes[0], 'arquivo está', 'arquivos estão')} só na nuvem. O programa baixa antes "
-                           f"({espaco(distantes[1])}), para que passem também pela Lixeira do Windows.")
+                           f"({espaco(distantes[1])}), para que passem também pela {LIXEIRA}.")
         texto = QLabel("<br>".join(detalhe) + "".join(
             f"<br><span style='color:{estilo.ALERTA}'>{escape(a)}</span>" for a in alertas))
         texto.setTextFormat(Qt.TextFormat.RichText)
@@ -184,7 +184,7 @@ class TelaResumo(QWidget):
     def pedir(self):
         if self.pode and not self.enviando:
             self.cartao.abrir(f"<h3>Enviar {self.o_que_sai} à Lixeira?</h3>"
-                              "Para desfazer, restaure pela Lixeira do Windows.", "Enviar à Lixeira")
+                              f"Para desfazer, restaure pela {LIXEIRA}.", "Enviar à Lixeira")
 
     def _confirmar(self):
         if self.pode and not self.enviando:

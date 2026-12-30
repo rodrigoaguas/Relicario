@@ -47,7 +47,8 @@ def main():
     # Sem o pip, a criação anterior foi interrompida: refaz.
     if not python.exists() or subprocess.run([python, "-m", "pip", "--version"], capture_output=True).returncode:
         print(f"Criando o ambiente em {ambiente}", flush=True)
-        venv.create(ambiente, with_pip=True)
+        # No Linux, atalhos: a cópia do Python instalado pelo uv não funciona fora do lugar.
+        venv.create(ambiente, with_pip=True, symlinks=sys.platform != "win32")
     print("Instalando as dependências", flush=True)
     subprocess.run([python, "-m", "pip", "install", "--disable-pip-version-check",
                     "--progress-bar", "off", "-r", RAIZ / "requirements.txt"], check=True)

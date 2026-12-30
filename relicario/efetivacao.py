@@ -1,4 +1,4 @@
-"""Envio dos descartes à lixeira (arquitetura, seção 4). Só a execução no Windows efetiva.
+"""Envio dos descartes à lixeira do sistema, no Windows ou no Linux (arquitetura, seção 4).
 
 Confere tudo de novo antes de cada arquivo, registra antes e depois do envio e para o lote
 se um arquivo sair da pasta sem ser localizado na lixeira.
@@ -10,6 +10,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from relicario import lixeira_linux
 from relicario.caminhos import selo_lixeira
 from relicario.leva import nuvem
 from relicario.leva.banco import Banco
@@ -29,16 +30,25 @@ class Resultado:
 
 
 def _lixeira():
-    from relicario import lixeira  # só existe no Windows
-    return lixeira
+    """A do sistema em uso, ou nulo onde o programa não envia."""
+    if sys.platform == "win32":
+        from relicario import lixeira  # só abre no Windows
+        return lixeira
+    if sys.platform == "linux" and not lixeira_linux.no_wsl():
+        return lixeira_linux
+    return None
 
 
 def impedimento() -> str | None:
     """Por que este computador não pode efetivar, ou nulo."""
-    if sys.platform != "win32":
-        return "O envio à lixeira só funciona com o programa rodando direto no Windows."
+    lixeira = _lixeira()
+    if lixeira is None:
+        return ("O envio à Lixeira não funciona no WSL: abra o programa direto no Windows." if sys.platform == "linux"
+                else "O envio à Lixeira só funciona no Windows e no Linux.")
+    if lixeira is lixeira_linux:  # só move dentro do disco: não há limite que leve o sistema a apagar de vez
+        return None
     selo = selo_lixeira()
-    if not selo.exists() or selo.read_text(encoding="ascii").strip() != _lixeira().impressao():
+    if not selo.exists() or selo.read_text(encoding="ascii").strip() != lixeira.impressao():
         return "Envio bloqueado: falta a prova de limites da lixeira (prova.prova_lixeira --disco)."
     return None
 
@@ -49,7 +59,7 @@ def no_onedrive(pasta: Path) -> bool:
 
 
 def na_nuvem(caminhos: list[Path]) -> list[Path]:
-    """Os que não têm cópia neste computador. O que está só na nuvem não passa pela lixeira do Windows."""
+    """Os que não têm cópia neste computador. O que está só na nuvem não passa pela lixeira deste computador."""
     distantes = []
     for c in caminhos:
         try:
@@ -188,7 +198,8 @@ def _enviar_lote(pasta, pasta_leva, descartes, avisar, parar, lixeira, banco, r:
 def verificar_interrompidos(pasta: Path, pasta_leva: Path, lixeira=None) -> str:
     """Ao reabrir, resolve o envio que estava em andamento se o programa caiu. Devolve um aviso ou vazio.
     Repete o aviso até banco.aviso_dado()."""
-    if not (pasta_leva / "relicario.db").exists() or (lixeira is None and sys.platform != "win32"):
+    lixeira = lixeira or _lixeira()
+    if lixeira is None or not (pasta_leva / "relicario.db").exists():
         return ""
     banco, sem_resposta = Banco(pasta_leva / "relicario.db", pasta), []
     try:
@@ -197,7 +208,6 @@ def verificar_interrompidos(pasta: Path, pasta_leva: Path, lixeira=None) -> str:
             if caminho.exists():
                 banco.envio_sem_resposta(envio)
                 continue
-            lixeira = lixeira or _lixeira()
             try:
                 with lixeira.sessao():
                     destino = lixeira.localizar(caminho, tamanho)

@@ -2,15 +2,15 @@
 
 > Do celular, só fica o que é memória.
 
-O Relicário ajuda a limpar pastas de fotos e vídeos. Ele agrupa as tentativas da mesma foto e abre uma revisão rápida pelo teclado. Você escolhe o que fica, e os descartes vão para a Lixeira do Windows.
+O Relicário ajuda a limpar pastas de fotos e vídeos. Ele agrupa as tentativas da mesma foto e abre uma revisão rápida pelo teclado. Você escolhe o que fica, e os descartes vão para a lixeira do sistema. Funciona no Windows 11 e no Linux.
 
 O programa **não sugere qual foto é a melhor**: a escolha é sua. Ele mostra só indicadores técnicos, como nitidez e luz.
 
-**Situação:** em desenvolvimento, sem instalador pronto. Use primeiro em cópias das suas fotos.
+**Situação:** em desenvolvimento, sem instalador pronto. Use primeiro em cópias das suas fotos. O suporte ao Linux é recente e foi menos usado que o do Windows.
 
 ## Como é
 
-As imagens das capturas são desenhos feitos para o exemplo.
+As imagens das capturas são desenhos feitos para o exemplo. No Linux, a tela é a mesma, com as letras do seu sistema.
 
 **Um grupo de tentativas da mesma foto.** Marque o que fica e o que sai pelo teclado.
 
@@ -41,19 +41,25 @@ Aceita fotos JPG e PNG e vídeos MP4, MOV, M4V e 3GP. Arquivos HEIC ainda não s
 - O que você ainda não revisou nunca é descartado.
 - O que fica não é movido, renomeado nem alterado.
 
+Se o programa não conseguir usar a lixeira, ele avisa e deixa o arquivo onde está.
+
 Em pastas do OneDrive, o descarte também some na nuvem e para quem compartilha a pasta.
 
 ## Privacidade
 
 - **Suas fotos são processadas no seu computador.** O código do Relicário não acessa a internet; só o instalador faz isso, para baixar as dependências e os modelos.
-- **O programa guarda dados em `%LOCALAPPDATA%\Relicario`:** miniaturas, medidas, coordenadas de GPS e decisões. Para removê-los, apague essa pasta com o programa fechado. Você perde as revisões em andamento.
-- **A telemetria do ONNX Runtime é desligada pelo programa.** Segundo a [documentação](https://github.com/microsoft/onnxruntime/blob/main/docs/Privacy.md), um evento mínimo de inicialização pode ocorrer antes disso. A versão instalada não usa funções de rede: o evento vai para o rastreamento do Windows (ETW), e o envio dele à Microsoft depende das suas configurações de diagnóstico.
+- **O programa guarda dados em uma pasta própria:** miniaturas, medidas, coordenadas de GPS e decisões. Ela é `%LOCALAPPDATA%\Relicario` no Windows e `~/.local/share/Relicario` no Linux. Para remover os dados, apague essa pasta com o programa fechado. Você perde as revisões em andamento e a instalação, que fica no mesmo lugar.
+- **O programa desliga a telemetria do ONNX Runtime**, a biblioteca que roda o modelo visual ([documentação](https://github.com/microsoft/onnxruntime/blob/v1.32.0/docs/Privacy.md)).
+  - **No Linux**, ela criaria um identificador do computador e enviaria eventos à Microsoft. O programa a desliga antes de ela ser carregada. Em um teste, a análise não criou o identificador nem tentou se conectar à internet.
+  - **No Windows**, um evento mínimo de inicialização pode ocorrer antes do desligamento. A versão instalada não usa funções de rede: o evento vai para o rastreamento do Windows (ETW), e o envio dele à Microsoft depende das suas configurações de diagnóstico.
 
 ## Instalar
 
-Você precisa do Windows 11 e do [Python 3.14](https://www.python.org/downloads/). Não é preciso ter placa de vídeo. A instalação ocupa cerca de 750 MB.
+Você precisa do [Python 3.14](https://www.python.org/downloads/) e do Git. Não é preciso ter placa de vídeo.
 
-No PowerShell:
+### Windows 11
+
+A instalação ocupa cerca de 750 MB. No PowerShell:
 
 ```powershell
 git clone https://github.com/rodrigoaguas/Relicario.git
@@ -61,22 +67,51 @@ cd Relicario
 py -3.14 instalar.py
 ```
 
+Depois, [libere o envio à Lixeira](#liberar-o-envio-à-lixeira-só-no-windows).
+
+### Linux
+
+Precisa de um computador com processador x86-64 e área de trabalho, como GNOME ou KDE. A instalação ocupa cerca de 1 GB. Foi testada no Ubuntu 24.04.
+
+```bash
+git clone https://github.com/rodrigoaguas/Relicario.git
+cd Relicario
+python3.14 instalar.py
+```
+
+- **Se a sua distribuição não tem o Python 3.14**, instale o [uv](https://docs.astral.sh/uv/getting-started/installation/) e rode `uv python install 3.14` antes.
+- **Se faltar alguma biblioteca do sistema ao abrir o programa**, no Ubuntu e no Debian rode `sudo apt install libxcb-cursor0 libva-drm2 libxrandr2 libpulse0`.
+
+No WSL, o programa analisa e revisa, mas não envia à lixeira. Nesse caso, use-o direto no Windows.
+
 ## Usar
 
-Sempre na pasta do projeto:
+Sempre na pasta do projeto. No Windows:
 
 ```powershell
 $py = "$env:LOCALAPPDATA\Relicario\ambiente\Scripts\python.exe"
 & $py -m relicario
 ```
 
+No Linux:
+
+```bash
+~/.local/share/Relicario/ambiente/bin/python -m relicario
+```
+
 1. Abra uma pasta de fotos e aguarde a análise.
 2. Revise cada grupo: **P** fica, **X** sai, **Enter** conclui. O que não foi marcado sai. A tecla **?** mostra todos os atalhos.
 3. Confira o resumo e confirme o envio à Lixeira.
 
-### Liberar o envio à Lixeira
+### A lixeira no Linux
 
-O envio vem **bloqueado**. Uma prova precisa confirmar, no seu computador, que o Windows não apaga arquivos de vez. Ela usa um disco virtual de 1 GB, na letra `R:`, e só arquivos criados por ela.
+Não é preciso liberar nada. O programa usa a mesma lixeira do GNOME, do KDE e de outros ambientes, e o que ele envia pode ser restaurado por ela. Em um pen drive ou outro disco, os descartes ficam na lixeira do próprio disco, na pasta oculta `.Trash-` seguida do número do seu usuário.
+
+O programa só move arquivos dentro do mesmo disco: nunca copia e apaga. Por isso, **recusa pastas de rede e discos sem lixeira**. Se você configurou a sua lixeira para se esvaziar sozinha, isso vale também para o que o Relicário enviar.
+
+### Liberar o envio à Lixeira (só no Windows)
+
+No Windows, o envio vem **bloqueado**. Uma prova precisa confirmar, no seu computador, que o Windows não apaga arquivos de vez. Ela usa um disco virtual de 1 GB, na letra `R:`, e só arquivos criados por ela.
 
 Em um PowerShell **como administrador**, crie o disco:
 

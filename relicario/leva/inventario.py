@@ -1,6 +1,7 @@
 """Lista os itens da pasta. Só lê o começo de cada arquivo, e nem isso dos que estão só na nuvem."""
 import hashlib
 import os
+import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -11,6 +12,7 @@ ANALISADOS = ("JPEG", "PNG")
 EXTENSOES_FOTO = {".jpg", ".jpeg", ".jfif", ".jpe", ".png", ".heic", ".heif", ".avif", ".webp", ".gif"}
 EXTENSOES_VIDEO = {".mp4", ".mov", ".m4v", ".3gp", ".avi", ".mkv", ".webm"}
 PELA_EXTENSAO = {".jpg": "JPEG", ".jpeg": "JPEG", ".jfif": "JPEG", ".jpe": "JPEG", ".heif": "HEIC"} | dict.fromkeys((".mp4", ".mov", ".m4v", ".3gp"), "video")
+LIXEIRAS = re.compile(r"\$recycle\.bin|\.trash(-\d+)?", re.IGNORECASE)  # na raiz de um disco: o que já foi descartado
 MARCAS_HEIC = (b"heic", b"heix", b"heim", b"heis", b"mif1", b"msf1", b"hevc")
 
 
@@ -93,10 +95,17 @@ class Partes:
     subpastas: int  # as da pasta que têm fotos ou vídeos
 
 
+def _andar(pasta: Path, com_erro: Callable[[OSError], None] | None = None):
+    """Como Path.walk, sem entrar nas lixeiras."""
+    for raiz, subpastas, nomes in pasta.walk(on_error=com_erro):
+        subpastas[:] = [s for s in subpastas if not LIXEIRAS.fullmatch(s)]
+        yield raiz, subpastas, nomes
+
+
 def partes(pasta: Path, avisar: Callable[[], None] = lambda: None) -> Partes:
     """Só pelas extensões: nenhum arquivo é aberto. Uma exceção de avisar interrompe."""
     soltos, dentro, com_itens = 0, 0, set()
-    for raiz, _, nomes in pasta.walk():
+    for raiz, _, nomes in _andar(pasta):
         avisar()
         n = sum(os.path.splitext(nome)[1].lower() in EXTENSOES_FOTO | EXTENSOES_VIDEO for nome in nomes)
         if raiz == pasta:
@@ -110,7 +119,7 @@ def partes(pasta: Path, avisar: Callable[[], None] = lambda: None) -> Partes:
 def listar(pasta: Path, conhecidos: dict[str, tuple[str, int, int]] = {}, soltas: bool = False) -> Inventario:
     """conhecidos: {id: (tipo, tamanho, mtime_ns)} do que já foi analisado. soltas: sem entrar nas subpastas."""
     inv = Inventario()
-    for raiz, _, nomes in pasta.walk(on_error=lambda e: inv.pastas_sem_acesso.append(str(e.filename))):
+    for raiz, _, nomes in _andar(pasta, lambda e: inv.pastas_sem_acesso.append(str(e.filename))):
         for nome in nomes:
             if nome.endswith("Zone.Identifier"):
                 continue

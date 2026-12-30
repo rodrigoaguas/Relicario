@@ -1,6 +1,6 @@
 """Cores, medidas e ícones da tela, em um só lugar (ADR 0006)."""
-from PySide6.QtCore import QRectF, QSize, Qt
-from PySide6.QtGui import QColor, QFont, QFontMetricsF, QPainter, QPalette
+from PySide6.QtCore import QPointF, QRectF, QSize, Qt
+from PySide6.QtGui import QColor, QFont, QFontDatabase, QFontMetricsF, QPainter, QPalette, QPen
 from PySide6.QtWidgets import QAbstractButton, QApplication, QSizePolicy
 
 FUNDO, PAINEL, REALCE, BORDA = "#1b1b1b", "#242424", "#333333", "#444444"
@@ -11,6 +11,11 @@ LARGURA_PAINEL, LADO_MINI, VAO_MINI = 232, 92, 10
 
 FONTE, FONTE_ICONES = "Segoe UI", "Segoe Fluent Icons"  # as do Windows 11
 ICONE_FICA, ICONE_SAI, ICONE_TOCAR = "\ue73e", "\ue711", "\ue768"
+TRACOS = {  # os mesmos ícones onde a fonte não existe, como no Linux; de -1 a 1
+    ICONE_FICA: [[(-0.8, 0.05), (-0.25, 0.6), (0.8, -0.5)]],
+    ICONE_SAI: [[(-0.65, -0.65), (0.65, 0.65)], [(-0.65, 0.65), (0.65, -0.65)]],
+    ICONE_TOCAR: [[(-0.5, -0.8), (0.8, 0), (-0.5, 0.8), (-0.5, -0.8)]],
+}
 
 
 def aplicar(app: QApplication):
@@ -23,22 +28,34 @@ def aplicar(app: QApplication):
     app.setPalette(paleta)
 
 
-def etiqueta(p: QPainter, x: float, y: float, partes: list[tuple[str, str]], fundo="#c0101010", icone="") -> float:
+def icone(p: QPainter, area: QRectF, qual: str, tamanho: int, cor: str):
+    """No meio da área. tamanho: em pontos, como o das letras."""
+    p.save()
+    p.setRenderHint(QPainter.RenderHint.Antialiasing)
+    if QFontDatabase.hasFamily(FONTE_ICONES):
+        p.setPen(QColor(cor))
+        p.setFont(QFont(FONTE_ICONES, tamanho))
+        p.drawText(area, Qt.AlignmentFlag.AlignCenter, qual)
+    else:
+        meio, raio = area.center(), tamanho * 0.6
+        p.setPen(QPen(QColor(cor), max(1.4, tamanho * 0.13), Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
+        for traco in TRACOS[qual]:
+            p.drawPolyline([meio + QPointF(x, y) * raio for x, y in traco])
+    p.restore()
+
+
+def etiqueta(p: QPainter, x: float, y: float, partes: list[tuple[str, str]], fundo="#c0101010", simbolo="") -> float:
     """Texto curto sobre a foto. partes: (texto, cor). Devolve a largura."""
     m = QFontMetricsF(p.font())
     larguras = [m.horizontalAdvance(t) for t, _ in partes]
-    folga_icone = 20 if icone else 0
+    folga_icone = 20 if simbolo else 0
     total = sum(larguras) + 12 * (len(partes) - 1) + 20 + folga_icone
     p.setPen(Qt.PenStyle.NoPen)
     p.setBrush(QColor(fundo))
     p.drawRoundedRect(QRectF(x, y, total, 28), 6, 6)
     cursor = x + 10
-    if icone:
-        fonte = p.font()
-        p.setPen(QColor(partes[0][1]))
-        p.setFont(QFont(FONTE_ICONES, 9))
-        p.drawText(QRectF(cursor, y, 16, 28), Qt.AlignmentFlag.AlignCenter, icone)
-        p.setFont(fonte)
+    if simbolo:
+        icone(p, QRectF(cursor, y, 16, 28), simbolo, 9, partes[0][1])
         cursor += folga_icone
     for (texto, cor), largura in zip(partes, larguras):
         p.setPen(QColor(cor))

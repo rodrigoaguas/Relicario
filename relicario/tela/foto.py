@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 
 from PySide6.QtCore import QPointF, QRectF, QSize, QSizeF, Qt, Signal
-from PySide6.QtGui import QColor, QFont, QPainter, QPen
+from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import QWidget
 
 from relicario.tela import estilo
@@ -147,11 +147,7 @@ class Foto(QWidget):
             p.setPen(Qt.PenStyle.NoPen)
             p.setBrush(QColor("#c0101010"))
             p.drawEllipse(meio, 34, 34)
-            fonte = p.font()
-            p.setPen(QColor(estilo.TEXTO))
-            p.setFont(QFont(estilo.FONTE_ICONES, 20))
-            p.drawText(QRectF(meio.x() - 34, meio.y() - 34, 68, 68), Qt.AlignmentFlag.AlignCenter, estilo.ICONE_TOCAR)
-            p.setFont(fonte)
+            estilo.icone(p, QRectF(meio.x() - 34, meio.y() - 34, 68, 68), estilo.ICONE_TOCAR, 20, estilo.TEXTO)
             return
         posicao, total, tocando = self.andamento
         texto = f"{tempo(posicao)} de {tempo(total)}" + ("" if tocando else "  ·  em pausa")

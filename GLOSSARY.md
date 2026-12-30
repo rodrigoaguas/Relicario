@@ -19,6 +19,7 @@ Use estes termos no código, na interface e nos documentos.
 | **Pendente** | Unidade ou item ainda não concluído. Nunca é descartado |
 | **Descarte** | Item concluído com destino "sai", ainda na pasta ou já na lixeira |
 | **Efetivar** | Enviar os descartes à lixeira do sistema, depois do resumo e da confirmação |
+| **Lixeira** | A do sistema em uso: a Lixeira do Windows ou, no Linux, a do padrão da freedesktop.org, usada por GNOME e KDE |
 | **Indicadores técnicos** | Nitidez relativa, luz e resolução. Não recomendam uma foto |
 | **Evento** | Pasta do acervo, como "Aniversário". Fora do MVP |
 | **Só na nuvem** | Arquivo do OneDrive sem cópia neste computador. Ler o conteúdo o baixa |
